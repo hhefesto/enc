@@ -1818,21 +1818,6 @@
     },
     "haskell-flake_3": {
       "locked": {
-        "lastModified": 1783213895,
-        "narHash": "sha256-xY6txhmo+EJCHV8NriJTH91+k1A0pPGCOMXFTxFVyQY=",
-        "owner": "srid",
-        "repo": "haskell-flake",
-        "rev": "a4449fbb6f7b3edcce5f0cc310696dbea41b9417",
-        "type": "github"
-      },
-      "original": {
-        "owner": "srid",
-        "repo": "haskell-flake",
-        "type": "github"
-      }
-    },
-    "haskell-flake_4": {
-      "locked": {
         "lastModified": 1785340889,
         "narHash": "sha256-W3VSD3CKNF/WSLwS+A4ru1pXb2J8GN1xi4MjWacpwJA=",
         "owner": "srid",
@@ -1846,7 +1831,7 @@
         "type": "github"
       }
     },
-    "haskell-flake_5": {
+    "haskell-flake_4": {
       "locked": {
         "lastModified": 1777906944,
         "narHash": "sha256-RGc78WXyHT+m3yoVydNDBwaleTWKp1mctBtS8fmyOSo=",
@@ -2007,11 +1992,11 @@
         "uniichat": "uniichat"
       },
       "locked": {
-        "lastModified": 1795878457,
-        "narHash": "sha256-pofYeBtIbYeBqyBjwvdp7diXAa6OLEZKRYD9+i/+zvo=",
+        "lastModified": 1795879865,
+        "narHash": "sha256-uKPcosztvOKlF1EN4PycPBU8H2IZ0IpK1oeltmWulEc=",
         "owner": "hhefesto",
         "repo": "mugen",
-        "rev": "787fb4896aaf265f1b444c0db3c3a0cf76c63d30",
+        "rev": "91344dd9d3015aafe192bbfdc107488cb5ce04b3",
         "type": "github"
       },
       "original": {
@@ -2036,16 +2021,15 @@
         "bend-time": "bend-time_2",
         "bend-wire": "bend-wire_2",
         "flake-parts": "flake-parts_6",
-        "haskell-flake": "haskell-flake_3",
         "mugen": "mugen_2",
         "nixpkgs": "nixpkgs_15"
       },
       "locked": {
-        "lastModified": 1795878464,
-        "narHash": "sha256-J1sTAgmS8knHBmnevWqiIou5deZeP7Q+aYfiGbfiBl8=",
+        "lastModified": 1795879880,
+        "narHash": "sha256-yta4+f3GP4GOf+fAd+MtVx3oZP3/0s85apjZtP2DqiY=",
         "ref": "refs/heads/master",
-        "rev": "925e6418779136c45de1bb5bc9fc26b600a5524f",
-        "revCount": 51,
+        "rev": "c5fb4bd78300a644d69a610d10f8a2111d53d44e",
+        "revCount": 52,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/mugen-app"
       },
@@ -2665,7 +2649,7 @@
       "inputs": {
         "bend2": "bend2_8",
         "flake-parts": "flake-parts_7",
-        "haskell-flake": "haskell-flake_4",
+        "haskell-flake": "haskell-flake_3",
         "nixpkgs": "nixpkgs_17",
         "nixpkgs-reflex": "nixpkgs-reflex_2"
       },
@@ -3021,7 +3005,7 @@
       "inputs": {
         "flake-compat": "flake-compat_5",
         "flake-parts": "flake-parts_9",
-        "haskell-flake": "haskell-flake_5",
+        "haskell-flake": "haskell-flake_4",
         "ionicons": "ionicons",
         "nixpkgs": "nixpkgs_21",
         "web-push": "web-push"
