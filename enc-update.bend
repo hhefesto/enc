@@ -488,10 +488,27 @@ def out.of(r: Ran) -> String:
     case Ran{code, out}:
       String.trim(out)
 
+# the last n characters of s (a failing program's error is at its end)
+def ends(s: String, n: Nat) -> String:
+  String.reverse(String.take(String.reverse(s), n))
+
+# the end of a program's output, where its error is
 def tail.of(r: Ran) -> String:
   match r:
     case Ran{code, out}:
-      String.take(String.trim(out), 2000n)
+      ends(String.trim(out), 2000n)
+
+law ends_keeps_the_error:
+  {ends("copying 820 paths...\nerror: no space left", 20n) == "error: no space left" : String}
+
+def ends_keeps_the_error():
+  {==}
+
+law ends_of_short:
+  {ends("ok", 300n) == "ok" : String}
+
+def ends_of_short():
+  {==}
 
 def file.text.fin(p: File & Result<&1, &1, U32 & String, String>) -> IO(String):
   match p:
@@ -974,7 +991,7 @@ def gates.go(+c: List<&2, String>, gs: List<&2, String>) -> IO(List<&2, String>)
       do IO<List<&2, String>>:
         +r : Ran <- as.user(c, "nix", ["run", "--no-write-lock-file", clone() ++ "#" ++ g], 1800000)
         rest : List<&2, String> <- gates.go(c, t)
-        return keep.put(ok.of(r), g ++ ": " ++ String.take(tail.of(r), 300n), rest)
+        return keep.put(ok.of(r), g ++ ": " ++ ends(tail.of(r), 300n), rest)
 
 # a target's own gates before its switch (xty: deploy-xty's checks): GATE
 # NAME APP, the flake's app run as the user
@@ -990,7 +1007,7 @@ def copy(+c: List<&2, String>, +t: Target, p: String) -> IO(Ran):
 def go.copied(ok: Bool, +c: List<&2, String>, +t: Target, +p: String, +old: String, +before: List<&2, Check>, +cp: Ran) -> IO(Went):
   match ok:
     case False{}:
-      IO.pure(Went, WSkip{"copying its system there FAILED: " ++ String.take(tail.of(cp), 300n)})
+      IO.pure(Went, WSkip{"copying its system there FAILED: " ++ ends(tail.of(cp), 300n)})
     case True{}:
       do IO<Went>:
         sw : Bool <- switch(c, t, p)
@@ -1024,7 +1041,7 @@ def update.from(same: Bool, none: Bool, +c: List<&2, String>, +t: Target, +p: St
 def update.idle.go(ok: Bool, +ir: Ran, +c: List<&2, String>, +t: Target, +p: String) -> IO(Went):
   match ok:
     case False{}:
-      IO.pure(Went, WSkip{String.take(tail.of(ir), 300n)})
+      IO.pure(Went, WSkip{ends(tail.of(ir), 300n)})
     case True{}:
       do IO<Went>:
         +old : String <- system(c, t)

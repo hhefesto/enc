@@ -20,7 +20,12 @@ let
 
   pkg = pkgs.writeShellApplication {
     name = "enc-update";
+    # bin first: the cycle runs `enc-update idle` and `enc-update health` on
+    # each target, and on the builder itself (a `local` target) that is a
+    # plain exec, which the unit's PATH alone never found ("olimpo: not
+    # updated: No such file or directory", every cycle from 11-24 on)
     runtimeInputs = [
+      bin
       pkgs.coreutils
       pkgs.findutils
       pkgs.gitMinimal
