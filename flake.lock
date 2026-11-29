@@ -454,11 +454,11 @@
         "nixpkgs": "nixpkgs_14"
       },
       "locked": {
-        "lastModified": 1795486861,
-        "narHash": "sha256-z946NlLs1KS60woAJjlusbN1zOFZxBThkWEA5Yo0XU0=",
+        "lastModified": 1795983544,
+        "narHash": "sha256-yDPAx7C4RpmBN3OACb5CjIOCeEsKx9/qkCoInMJfJcs=",
         "owner": "hhefesto",
         "repo": "bend-frp",
-        "rev": "78e6dd69da3b07419e4518e5a9a01551ce7e11af",
+        "rev": "ef1a741e8241fe6a4f5265dc63d3b79ae8566e0a",
         "type": "github"
       },
       "original": {
@@ -2025,11 +2025,11 @@
         "nixpkgs": "nixpkgs_15"
       },
       "locked": {
-        "lastModified": 1795879880,
-        "narHash": "sha256-yta4+f3GP4GOf+fAd+MtVx3oZP3/0s85apjZtP2DqiY=",
+        "lastModified": 1795983625,
+        "narHash": "sha256-BjeV3zU5PS2WtpiWKl+xwImaSy3EoVzQLIuAumnYlNQ=",
         "ref": "refs/heads/master",
-        "rev": "c5fb4bd78300a644d69a610d10f8a2111d53d44e",
-        "revCount": 52,
+        "rev": "0f16d8db2cbe8687d79cf5599a594fbd9fea58e7",
+        "revCount": 55,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/mugen-app"
       },
