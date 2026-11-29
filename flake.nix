@@ -40,6 +40,9 @@
     # cata's deck (cata.hhefesto.dev): a bend-frp page like telomare-site, with
     # its own bend-frp pins: no `follows`.
     cata-site.url = "git+ssh://git@github.com/hhefesto/cata-site";
+    # bendbis's page (bendbis.hhefesto.dev): a bend-frp page like cata-site,
+    # with its own bend-frp pins: no `follows`.
+    bendbis-site.url = "git+ssh://git@github.com/hhefesto/bendbis-site";
     # directo's infrastructure deck (directo-devops.hhefesto.dev), for Flox's
     # Infrastructure & Operations team: a bend-frp page like telomare-site,
     # with its own bend-frp pins: no `follows`.
@@ -333,6 +336,24 @@
             enableACME = true;
             forceSSL = true;
             root = "${inputs.cata-site.packages.x86_64-linux.www}";
+            extraConfig = ''
+              etag off;
+              if_modified_since off;
+              add_header X-Content-Type-Options nosniff always;
+            '';
+            locations."/".extraConfig = "expires 5m;";
+            locations."= /".extraConfig = "expires -1;";
+            locations."= /index.html".extraConfig = "expires -1;";
+          };
+
+          # bendbis's page (bendbis.hhefesto.dev, hhefesto/bendbis-site): Bend
+          # written in Bend, its gates and speed, credits to Bend, and what the
+          # adjunction gives it (the user, 11-29). Same static-file rules as
+          # telomare's deck. Its DNS record (A, proxied) was made before this.
+          services.nginx.virtualHosts."bendbis.hhefesto.dev" = {
+            enableACME = true;
+            forceSSL = true;
+            root = "${inputs.bendbis-site.packages.x86_64-linux.www}";
             extraConfig = ''
               etag off;
               if_modified_since off;
