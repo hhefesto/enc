@@ -62,6 +62,7 @@
     aanalyzer-classic.url = "git+ssh://git@github.com/rdataa/aanalyzer-classic?ref=headless-backend";
     claude-code-nix.url = "github:sadjow/claude-code-nix";
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
+    llm-agents.url = "github:numtide/llm-agents.nix";
     telomare.url = "git+ssh://git@github.com/Stand-In-Language/stand-in-language";
     # Bend, for this repo's own tools (wa-send.bend)
     bend2.url = "github:bendlang/bend";
