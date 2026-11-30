@@ -1200,11 +1200,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795984145,
-        "narHash": "sha256-c9UKjnITn/Nub31734ITT1MVjrXvgtYr69EbqyI9uOg=",
+        "lastModified": 1796005495,
+        "narHash": "sha256-w8jeoe0cm2GtPFTwr21Uuphdfzpg6fHacqPkKl57Npk=",
         "ref": "refs/heads/master",
-        "rev": "8758d17ae9d74518911e418b93b8d636ce286e0f",
-        "revCount": 1,
+        "rev": "aa3bd03ef9fca21156aa4a5ed8f1e660e34f7d1e",
+        "revCount": 2,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/bendbis-site"
       },
@@ -2057,11 +2057,11 @@
         "uniichat": "uniichat"
       },
       "locked": {
-        "lastModified": 1795879865,
-        "narHash": "sha256-uKPcosztvOKlF1EN4PycPBU8H2IZ0IpK1oeltmWulEc=",
+        "lastModified": 1796004150,
+        "narHash": "sha256-HRqekkae3lArpwFjOODlmU4/WL/FaPwZkxgIe/PGCx4=",
         "owner": "hhefesto",
         "repo": "mugen",
-        "rev": "91344dd9d3015aafe192bbfdc107488cb5ce04b3",
+        "rev": "cf81ab912be0c5ca17257808fe2488750e688702",
         "type": "github"
       },
       "original": {
