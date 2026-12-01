@@ -2134,11 +2134,11 @@
         "uniichat": "uniichat"
       },
       "locked": {
-        "lastModified": 1796004150,
-        "narHash": "sha256-HRqekkae3lArpwFjOODlmU4/WL/FaPwZkxgIe/PGCx4=",
+        "lastModified": 1796093657,
+        "narHash": "sha256-LRehwQ1vj44FBLLvT+Ei7o6tpVGPI4fNl+ZlGP6d+so=",
         "owner": "hhefesto",
         "repo": "mugen",
-        "rev": "cf81ab912be0c5ca17257808fe2488750e688702",
+        "rev": "472e1b237967ba3897d88af0576a4ca24031917e",
         "type": "github"
       },
       "original": {
