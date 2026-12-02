@@ -3067,11 +3067,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796199322,
-        "narHash": "sha256-4HI7Ve9cAevDvfi4SOIe1v8edNqKl37a6jcBRrY8038=",
+        "lastModified": 1796214975,
+        "narHash": "sha256-6ij2v6vrMFi9hfRLsZXU4i86JaQk50Do1dPL29NKI3k=",
         "ref": "refs/heads/master",
-        "rev": "784f3f0715aaec5f576370044f3f4097c046079c",
-        "revCount": 7,
+        "rev": "7f5d54851662ac04fdbcea77e20df04aea0c60ef",
+        "revCount": 8,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/telomare-site"
       },
