@@ -492,11 +492,11 @@
         "nixpkgs": "nixpkgs_20"
       },
       "locked": {
-        "lastModified": 1795486861,
-        "narHash": "sha256-z946NlLs1KS60woAJjlusbN1zOFZxBThkWEA5Yo0XU0=",
+        "lastModified": 1795895828,
+        "narHash": "sha256-qHtdouLrQ7pUxNTSay7QZ3AsOFrAbgjuL38rV/4jrk0=",
         "owner": "hhefesto",
         "repo": "bend-frp",
-        "rev": "78e6dd69da3b07419e4518e5a9a01551ce7e11af",
+        "rev": "2506373af6d098018254f2b4fc782180a8858136",
         "type": "github"
       },
       "original": {
@@ -3067,11 +3067,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795513216,
-        "narHash": "sha256-HWD+mpx8IdhQVJrGlzwsD3hIOG2z+2vF85izskDQDJ0=",
+        "lastModified": 1796199322,
+        "narHash": "sha256-4HI7Ve9cAevDvfi4SOIe1v8edNqKl37a6jcBRrY8038=",
         "ref": "refs/heads/master",
-        "rev": "6d66888197e377da4eb09e5fff1cacaa6834cecf",
-        "revCount": 5,
+        "rev": "784f3f0715aaec5f576370044f3f4097c046079c",
+        "revCount": 7,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/telomare-site"
       },
