@@ -228,6 +228,6 @@ in
   };
 
   # swapless xty: neither may crowd out the databases or backends
-  systemd.services.grafana.serviceConfig = { MemoryMax = "256M"; OOMScoreAdjust = 300; };
+  systemd.services.grafana.serviceConfig = { MemoryMax = "512M"; OOMScoreAdjust = 300; };
   systemd.services.alertmanager.serviceConfig = { MemoryMax = "64M"; OOMScoreAdjust = 300; };
 }
