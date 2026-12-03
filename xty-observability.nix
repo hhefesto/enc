@@ -87,6 +87,33 @@ let
               summary = "Nix binary cache https://cache.hhefesto.dev/nix-cache-info is unreachable";
             };
           }
+          {
+            # 99.9% availability SLO (30 d) for docxty.net: 14.4x fast burn.
+            alert = "DocxtyAvailabilityFastBurn";
+            expr = ''(1 - avg_over_time(probe_success{service="docxty"}[5m])) > (14.4 * 0.001) and (1 - avg_over_time(probe_success{service="docxty"}[1h])) > (14.4 * 0.001)'';
+            labels = { severity = "critical"; service = "docxty"; };
+            annotations = {
+              summary = "docxty.net fast error-budget burn (>14.4x for 99.9% SLO)";
+            };
+          }
+          {
+            # 99.9% availability SLO (30 d) for docxty.net: 6x slow burn.
+            alert = "DocxtyAvailabilitySlowBurn";
+            expr = ''(1 - avg_over_time(probe_success{service="docxty"}[30m])) > (6 * 0.001) and (1 - avg_over_time(probe_success{service="docxty"}[6h])) > (6 * 0.001)'';
+            labels = { severity = "warning"; service = "docxty"; };
+            annotations = {
+              summary = "docxty.net slow error-budget burn (>6x for 99.9% SLO)";
+            };
+          }
+          {
+            alert = "XtySiteDown";
+            expr = ''probe_success{service=~"docxty|xpsoasis|wedding|refl|mugen|static-sites"} == 0'';
+            "for" = "3m";
+            labels = { severity = "warning"; host = "xty"; };
+            annotations = {
+              summary = "A hosted site on xty is failing HTTP 2xx probes";
+            };
+          }
         ];
       }
       {
@@ -222,6 +249,39 @@ in
           {
             targets = [ "https://directo-devops.hhefesto.dev/" ];
             labels = { service = "directo-devops"; };
+          }
+          {
+            targets = [ "https://docxty.net/" ];
+            labels = { service = "docxty"; };
+          }
+          {
+            targets = [
+              "https://xpsoasis.hhefesto.dev/"
+              "https://aaspectra.xpsoasis.hhefesto.dev/"
+            ];
+            labels = { service = "xpsoasis"; };
+          }
+          {
+            targets = [ "https://xty-y-dan.net/" ];
+            labels = { service = "wedding"; };
+          }
+          {
+            targets = [ "https://refl.hhefesto.dev/" ];
+            labels = { service = "refl"; };
+          }
+          {
+            targets = [ "https://mugen.hhefesto.dev/" ];
+            labels = { service = "mugen"; };
+          }
+          {
+            targets = [
+              "https://elcubodeedgar.hhefesto.dev/"
+              "https://telomare.hhefesto.dev/"
+              "https://cata.hhefesto.dev/"
+              "https://bendbis.hhefesto.dev/"
+              "https://xpsoasis-devops.hhefesto.dev/"
+            ];
+            labels = { service = "static-sites"; };
           }
         ];
         relabel_configs = [
