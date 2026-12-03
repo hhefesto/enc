@@ -1,10 +1,14 @@
 # Loopback-only observability, SLIs/SLOs, and multi-window burn-rate alerts
 # for xty (directo + shared host health).
 #
-# Everything binds to 127.0.0.1 only: no firewall ports are opened, no nginx
-# vhosts are changed, and no co-located service is restarted. Inspect via:
+# Everything binds to 127.0.0.1 only: no firewall ports are opened and no
+# co-located service is restarted. Prometheus's own page is reached through
+# nginx at https://prometheus.hhefesto.dev (the user, 12-02: "Setup so that I
+# can access Prometheus from a subdomain"), behind HTTPS and basic auth
+# (user "prometheus"; the password is olimpo's
+# ~/.config/xty-prometheus/password). Or, with no nginx in the way:
 #   ssh -L 9090:127.0.0.1:9090 root@62.238.6.4
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   blackboxConfig = pkgs.writeText "blackbox.yml" (builtins.toJSON {
     modules = {
@@ -222,10 +226,37 @@ in
 {
   systemd.tmpfiles.rules = [ "d /var/lib/prometheus-node-exporter-text 0755 root root -" ];
 
+  age.secrets.prometheus-htpasswd = {
+    file = ./secrets/prometheus-htpasswd.age;
+    owner = "nginx";
+    group = "nginx";
+    mode = "0400";
+  };
+
+  # Prometheus's UI (graphs, alerts, targets) on its own subdomain. Its DNS
+  # record (A, proxied) is directo's OpenTofu (infra/tf/xty.nix). Prometheus
+  # has no login of its own, so nginx asks for one; the API's admin
+  # endpoints stay off (Prometheus's default).
+  services.nginx.virtualHosts."prometheus.hhefesto.dev" = {
+    enableACME = true;
+    forceSSL = true;
+    basicAuthFile = config.age.secrets.prometheus-htpasswd.path;
+    extraConfig = ''
+      add_header X-Content-Type-Options nosniff always;
+      add_header X-Frame-Options DENY always;
+      add_header Referrer-Policy no-referrer always;
+    '';
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:9090";
+      proxyWebsockets = true;
+    };
+  };
+
   services.prometheus = {
     enable = true;
     listenAddress = "127.0.0.1";
     port = 9090;
+    webExternalUrl = "https://prometheus.hhefesto.dev/";
     retentionTime = "15d";
     extraFlags = [ "--storage.tsdb.retention.size=512MB" ];
     globalConfig.scrape_interval = "15s";

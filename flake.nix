@@ -449,6 +449,9 @@
             inputs.directo.nixosModules.directo-cache
             # loopback-only Prometheus + SLO/host alerts for xty
             ./xty-observability.nix
+            # Grafana + a dummy Alertmanager behind the same login, at
+            # prometheus.hhefesto.dev/grafana/ and /alertmanager/
+            ./xty-dashboards.nix
           ];
           # Red tmux status bar: this is production.
           extraSpecialArgs = { tmuxAccent = "#ff5f5f"; };
@@ -625,6 +628,33 @@
             ]
             ++ lib.optionals (!(hasSsl443 "refl.hhefesto.dev")) [
               "refl.hhefesto.dev must listen on 443 with ssl"
+            ]
+            # Prometheus has no login of its own: its public vhost must be
+            # HTTPS-only and password-guarded, and Prometheus itself must
+            # stay on loopback.
+            ++ lib.optionals (!(hasXtyVhost "prometheus.hhefesto.dev")
+                 || xtyNginxVhosts."prometheus.hhefesto.dev".basicAuthFile == null
+                 || !xtyNginxVhosts."prometheus.hhefesto.dev".forceSSL
+                 || !xtyNginxVhosts."prometheus.hhefesto.dev".enableACME) [
+              "prometheus.hhefesto.dev must force SSL (ACME) and require basic auth"
+            ]
+            ++ lib.optionals (xtyCfg.services.prometheus.listenAddress != "127.0.0.1") [
+              "Prometheus must listen on 127.0.0.1 only"
+            ]
+            # Grafana trusts the X-WEBAUTH-USER header (auth.proxy): it must
+            # be reachable only through nginx's login, which sets it.
+            ++ lib.optionals (xtyCfg.services.grafana.enable
+                 && xtyCfg.services.grafana.settings.server.http_addr != "127.0.0.1") [
+              "Grafana must listen on 127.0.0.1 only"
+            ]
+            ++ lib.optionals (xtyCfg.services.grafana.enable
+                 && !(lib.hasInfix "proxy_set_header X-WEBAUTH-USER $remote_user"
+                        (xtyNginxVhosts."prometheus.hhefesto.dev".locations."/grafana/".extraConfig or ""))) [
+              "nginx must set Grafana's X-WEBAUTH-USER from its own basic auth"
+            ]
+            ++ lib.optionals (xtyCfg.services.prometheus.alertmanager.enable
+                 && xtyCfg.services.prometheus.alertmanager.listenAddress != "127.0.0.1") [
+              "Alertmanager must listen on 127.0.0.1 only"
             ]
             # The dashboard must never reach the public internet unprotected,
             # and the password must never be a command-line argument.

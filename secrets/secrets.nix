@@ -24,4 +24,14 @@ in
   # olimpo's directo-backup unit as hhefesto; delfos, which keeps the copy,
   # can open it too
   "directo-backup-restic.age".publicKeys = users ++ [ olimpo delfos ];
+
+  # nginx's htpasswd line (user "prometheus", SHA-512 crypt) guarding
+  # https://prometheus.hhefesto.dev on xty (xty-observability.nix). The
+  # plaintext lives only in olimpo's ~/.config/xty-prometheus/password
+  # (mode 600). Rotate with ./rotate-prometheus-password.sh
+  "prometheus-htpasswd.age".publicKeys = users ++ [ xty ];
+
+  # Grafana's security.secret_key on xty (xty-dashboards.nix): signs its
+  # cookies and encrypts its stored datasource secrets. Random, 64 hex.
+  "grafana-secret-key.age".publicKeys = users ++ [ xty ];
 }
