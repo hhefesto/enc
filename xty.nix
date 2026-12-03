@@ -5,6 +5,18 @@
   # /boot is 253 MB: a deploy failed on 11-04 with it full of old kernels
   boot.loader.systemd-boot.configurationLimit = 4;
 
+  # Disk hygiene on xty (75 GB root, 0 swap): cap journald (was 3.5 GB) and
+  # collect old Nix store generations weekly while keeping 14 d for rollback.
+  services.journald.settings.Journal = {
+    SystemMaxUse = "500M";
+    MaxRetentionSec = "14day";
+  };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
   # Host concern: the production data directory was initialised with
   # PostgreSQL 16. Never bump without a migration plan (pre-deploy checks
   # assert this major).
@@ -95,6 +107,7 @@
     hours = { from = 3; to = 6; };
     health = [
       "unit sshd" "unit nginx" "unit postgresql" "unit fail2ban"
+      "unit prometheus" "unit prometheus-node-exporter" "unit prometheus-systemd-exporter" "unit prometheus-blackbox-exporter"
       "unit directo-backend" "unit directo-backend-b" "unit directo-roll" "unit expedientes-backend" "unit xpsoasis-backend"
       "unit aaspectra" "unit wedding-backend" "unit refl"
       "http directo https://directo.hhefesto.dev directo.hhefesto.dev:443:127.0.0.1"

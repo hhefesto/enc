@@ -400,11 +400,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1795486861,
-        "narHash": "sha256-z946NlLs1KS60woAJjlusbN1zOFZxBThkWEA5Yo0XU0=",
+        "lastModified": 1795895828,
+        "narHash": "sha256-qHtdouLrQ7pUxNTSay7QZ3AsOFrAbgjuL38rV/4jrk0=",
         "owner": "hhefesto",
         "repo": "bend-frp",
-        "rev": "78e6dd69da3b07419e4518e5a9a01551ce7e11af",
+        "rev": "2506373af6d098018254f2b4fc782180a8858136",
         "type": "github"
       },
       "original": {
@@ -1518,11 +1518,11 @@
         "nixpkgs": "nixpkgs_10"
       },
       "locked": {
-        "lastModified": 1795811903,
-        "narHash": "sha256-z+XOZl5xliJ4CZ3wQ5I/8pTzJOXtRm1+igivgJc/zw8=",
+        "lastModified": 1796262488,
+        "narHash": "sha256-e8Nqb0OTy7t/K//uefCogobnhJXPWZfq+6XeUFvTv2E=",
         "ref": "refs/heads/master",
-        "rev": "c655eecdbffa50784f3ddd1241c562969e84fad1",
-        "revCount": 37,
+        "rev": "09474402fb91851d14eeb2bbcfee1fbbd2fe091b",
+        "revCount": 39,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/directo"
       },

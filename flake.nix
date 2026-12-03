@@ -445,6 +445,8 @@
             xtyServices
             # directo's binary cache, cache.hhefesto.dev (files olimpo signs)
             ./directo-cache.nix
+            # loopback-only Prometheus + SLO/host alerts for xty
+            ./xty-observability.nix
           ];
           # Red tmux status bar: this is production.
           extraSpecialArgs = { tmuxAccent = "#ff5f5f"; };
@@ -597,6 +599,10 @@
             ++ lib.optionals (xtyCfg.systemd.services.directo-backend.restartIfChanged or true || xtyCfg.systemd.services.directo-backend-b.restartIfChanged or true) [
               "a switch must not restart directo's instances (directo-roll does, one at a time)"
             ]
+            ++ lib.optionals ((xtyCfg.systemd.services.directo-backend.serviceConfig.MemoryMax or "") != "256M" || (xtyCfg.systemd.services.directo-backend.serviceConfig.TasksMax or 0) != 128
+                 || (xtyCfg.systemd.services.directo-backend-b.serviceConfig.MemoryMax or "") != "256M" || (xtyCfg.systemd.services.directo-backend-b.serviceConfig.TasksMax or 0) != 128) [
+              "directo backend instances must keep their cgroup limits (MemoryMax=256M, TasksMax=128)"
+            ]
             ++ lib.optionals (!xtyCfg.services.nginx.enableReload) [
               "nginx must reload on a configuration change, not restart (every xty site would go down)"
             ]
@@ -632,6 +638,15 @@
             ++ lib.optionals (!(lib.hasInfix "real_ip_header CF-Connecting-IP"
                  (xtyCfg.services.nginx.virtualHosts."refl.hhefesto.dev".extraConfig or ""))) [
               "refl.hhefesto.dev must recover the client address from CF-Connecting-IP"
+            ]
+            ++ lib.optionals (!xtyCfg.nix.gc.automatic) [
+              "xty must run automatic Nix garbage collection to protect its 75 GB disk"
+            ]
+            ++ lib.optionals (!(xtyCfg.services.prometheus.enable && xtyCfg.services.prometheus.listenAddress == "127.0.0.1")) [
+              "xty must run Prometheus on loopback (127.0.0.1) only"
+            ]
+            ++ lib.optionals (lib.any (p: builtins.elem p xtyCfg.networking.firewall.allowedTCPPorts) [ 9090 9100 9115 9558 ]) [
+              "xty observability ports (9090, 9100, 9115, 9558) must never be opened in the firewall"
             ];
           preDeployXty = pkgs.runCommand "pre-deploy-xty" {} ''
             ${if checkFailures == [] then ''
@@ -711,6 +726,65 @@
               echo "check-docxty-backups: all checks passed"
             '';
           };
+          # Health check for directo's nightly restic backups on olimpo.
+          # Fails unless the timer is live, the last run succeeded, the latest
+          # snapshot is fresh (< 26 h) and contains /directo.sql, and (unless
+          # fast mode) restic check passes.
+          checkDirectoBackups = pkgs.writeShellApplication {
+            name = "check-directo-backups";
+            runtimeInputs = [ pkgs.coreutils pkgs.jq pkgs.restic pkgs.systemd ];
+            text = ''
+              set -euo pipefail
+
+              repo="''${DIRECTO_BACKUP_REPO:-/home/hhefesto/backups/directo-restic}"
+              pw_file="''${RESTIC_PASSWORD_FILE:-/run/agenix/directo-backup-restic}"
+              max_age_seconds=$(( 26 * 3600 ))
+
+              fail() {
+                printf 'check-directo-backups: FAIL: %s\n' "$*" >&2
+                exit 1
+              }
+
+              echo "==> 1/4 directo-backup.timer"
+              systemctl is-active --quiet directo-backup.timer \
+                || fail "directo-backup.timer is not active on olimpo"
+              systemctl show directo-backup.timer -p LastTriggerUSec -p NextElapseUSecRealtime --no-pager
+
+              echo "==> 2/4 directo-backup.service last run"
+              svc_result="$(systemctl show directo-backup.service -p Result --value)"
+              [ "$svc_result" = "success" ] \
+                || fail "directo-backup.service last Result is '$svc_result' (expected success)"
+
+              echo "==> 3/4 latest restic snapshot ($repo)"
+              [ -r "$pw_file" ] || fail "cannot read restic password file $pw_file"
+              snapshot_json="$(RESTIC_PASSWORD_FILE="$pw_file" restic -r "$repo" snapshots --json)" \
+                || fail "restic snapshots failed on $repo"
+              snapshot_count="$(jq 'length' <<< "$snapshot_json")"
+              [ "$snapshot_count" -ge 1 ] || fail "restic repository $repo has no snapshots"
+
+              snapshot_time="$(jq -r '.[-1].time' <<< "$snapshot_json")"
+              snapshot_epoch="$(date -d "$snapshot_time" +%s)"
+              now_epoch="$(date +%s)"
+              age_seconds=$(( now_epoch - snapshot_epoch ))
+              [ "$age_seconds" -le "$max_age_seconds" ] \
+                || fail "latest directo snapshot is $(( age_seconds / 3600 )) h old (limit: 26 h)"
+
+              jq -e '.[-1].paths | any(endswith("directo.sql"))' <<< "$snapshot_json" >/dev/null \
+                || fail "latest directo snapshot does not contain directo.sql"
+              jq -r '.[-1] | "id=\(.short_id) time=\(.time) paths=\(.paths | join(","))"' <<< "$snapshot_json"
+              echo "snapshot age: $(( age_seconds / 3600 )) h"
+
+              if [ "''${DIRECTO_BACKUP_CHECK_FAST:-0}" = "1" ]; then
+                echo "==> 4/4 restic check skipped (DIRECTO_BACKUP_CHECK_FAST=1)"
+              else
+                echo "==> 4/4 restic repository integrity (metadata)"
+                RESTIC_PASSWORD_FILE="$pw_file" restic -r "$repo" check \
+                  || fail "restic check reported errors on $repo"
+              fi
+
+              echo "check-directo-backups: all checks passed"
+            '';
+          };
           preDeployXtyLive = pkgs.writeShellApplication {
             name = "pre-deploy-xty-live";
             runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.openssh ];
@@ -746,7 +820,7 @@
               # NOTE first deploy of directo/xpsoasis: these services do not
               # exist on xty yet, so this live check will fail; deploy that
               # one time with `deploy .#xty` directly, then this gate applies.
-              for service in postgresql nginx expedientes-backend wedding-migrate wedding-backend directo-migrate directo-backend xpsoasis-backend refl; do
+              for service in postgresql nginx expedientes-backend wedding-migrate wedding-backend directo-migrate directo-backend directo-backend-b directo-roll xpsoasis-backend refl; do
                 remote "systemctl is-active --quiet $service" \
                   || fail "$service is not active on $host"
               done
@@ -756,6 +830,18 @@
                 || fail "could not count expedientes public tables"
               [ "$expedientes_tables" -gt 0 ] \
                 || fail "expedientes database has no public tables"
+
+              directo_tables="$(remote "runuser -u postgres -- psql -d directo -tAc \"select count(*) from information_schema.tables where table_schema='public';\"" | tr -d '[:space:]')"
+              [[ "$directo_tables" =~ ^[0-9]+$ ]] \
+                || fail "could not count directo public tables"
+              [ "$directo_tables" -gt 0 ] \
+                || fail "directo database has no public tables"
+
+              for port in 3002 3012; do
+                code="$(remote "curl -sS -o /dev/null -w '%{http_code}' -m 5 http://127.0.0.1:$port/api/products" | tr -d '[:space:]')"
+                [ "$code" = "200" ] \
+                  || fail "directo instance on 127.0.0.1:$port returned HTTP $code (expected 200)"
+              done
 
               echo "pre-deploy-xty-live checks passed"
             '';
@@ -771,6 +857,9 @@
 
               echo "==> Checking docxty (expedientes) backups"
               ${checkDocxtyBackups}/bin/check-docxty-backups
+
+              echo "==> Checking directo backups"
+              ${checkDirectoBackups}/bin/check-directo-backups
 
               echo "==> Running pure xty predeploy check"
               nix build .#checks.x86_64-linux.pre-deploy-xty -L
@@ -791,6 +880,11 @@
         apps.check-docxty-backups = {
           type = "app";
           program = "${checkDocxtyBackups}/bin/check-docxty-backups";
+        };
+
+        apps.check-directo-backups = {
+          type = "app";
+          program = "${checkDirectoBackups}/bin/check-directo-backups";
         };
 
         apps.pre-deploy-xty-live = {
