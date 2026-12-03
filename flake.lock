@@ -1567,11 +1567,11 @@
       },
       "locked": {
         "dir": "devops-site",
-        "lastModified": 1796316658,
-        "narHash": "sha256-EGAdc4E3W/4GNCTcNmpQ5wDhBx9CMNN9NCoNLvAVoiQ=",
+        "lastModified": 1796317351,
+        "narHash": "sha256-osREW10YbaEGo0fRgwQZVD0lB8sdapAL4sb4EtlFrSA=",
         "ref": "refs/heads/master",
-        "rev": "8667abb26a841a71031e80c4169cea280146b37e",
-        "revCount": 64,
+        "rev": "0a62db9c065d5241dde1d30dd2fdfb211b46f0e5",
+        "revCount": 65,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/directo"
       },
