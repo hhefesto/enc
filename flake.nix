@@ -45,8 +45,9 @@
     bendbis-site.url = "git+ssh://git@github.com/hhefesto/bendbis-site";
     # directo's infrastructure deck (directo-devops.hhefesto.dev), for Flox's
     # Infrastructure & Operations team: a bend-frp page like telomare-site,
-    # with its own bend-frp pins: no `follows`.
-    directo-devops-site.url = "git+ssh://git@github.com/hhefesto/directo-devops-site";
+    # with its own bend-frp pins: no `follows`.  Since 2026-12-02 it lives in
+    # directo's own repository (devops-site/, with its history).
+    directo-devops-site.url = "git+ssh://git@github.com/hhefesto/directo?dir=devops-site";
     # xpsoasis's infrastructure deck (xpsoasis-devops.hhefesto.dev), the same
     # kind of page: its own bend-frp pins, no `follows`.
     xpsoasis-devops-site.url = "git+ssh://git@github.com/hhefesto/xpsoasis-devops-site";
@@ -443,8 +444,9 @@
             ./xty.nix
             ./configuration-core.nix
             xtyServices
-            # directo's binary cache, cache.hhefesto.dev (files olimpo signs)
-            ./directo-cache.nix
+            # directo's binary cache, cache.hhefesto.dev (files olimpo signs);
+            # directo's ops/cache since 2026-12-02
+            inputs.directo.nixosModules.directo-cache
             # loopback-only Prometheus + SLO/host alerts for xty
             ./xty-observability.nix
           ];

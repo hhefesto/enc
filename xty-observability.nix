@@ -178,10 +178,50 @@ let
           }
         ];
       }
+      # directo's two backup copies (directo's ops/backup): olimpo's
+      # directo-backup stamps xty after each success, over ssh, into the
+      # node exporter's textfile directory.  RPO 24 h for the primary; the
+      # mirror (delfos, a laptop) a week.
+      {
+        name = "directo-backups";
+        interval = "5m";
+        rules = [
+          {
+            alert = "DirectoBackupPrimaryStale";
+            expr = ''(time() - directo_backup_primary_success_seconds) > 26 * 3600'';
+            "for" = "15m";
+            labels = { severity = "critical"; service = "directo"; };
+            annotations = {
+              summary = "olimpo's directo backup (dump, snapshot, drill) has not succeeded for 26 hours";
+              runbook = "docs/RUNBOOK.md#4-database-disaster-recovery-restore-from-olimpo";
+            };
+          }
+          {
+            alert = "DirectoBackupMirrorStale";
+            expr = ''(time() - directo_backup_mirror_success_seconds) > 7 * 86400'';
+            "for" = "1h";
+            labels = { severity = "warning"; service = "directo"; };
+            annotations = {
+              summary = "delfos has not received a copy of directo's backups for 7 days (turn it on, on the LAN)";
+            };
+          }
+          {
+            alert = "DirectoBackupStampMissing";
+            expr = ''absent(directo_backup_primary_success_seconds)'';
+            "for" = "27h";
+            labels = { severity = "critical"; service = "directo"; };
+            annotations = {
+              summary = "no directo backup has ever stamped xty (olimpo's directo-backup never succeeded, or cannot reach xty)";
+            };
+          }
+        ];
+      }
     ];
   });
 in
 {
+  systemd.tmpfiles.rules = [ "d /var/lib/prometheus-node-exporter-text 0755 root root -" ];
+
   services.prometheus = {
     enable = true;
     listenAddress = "127.0.0.1";
@@ -196,7 +236,10 @@ in
         enable = true;
         listenAddress = "127.0.0.1";
         port = 9100;
-        enabledCollectors = [ "systemd" ];
+        enabledCollectors = [ "systemd" "textfile" ];
+        # olimpo's directo-backup writes its success stamps here (as root,
+        # over ssh); the exporter only reads
+        extraFlags = [ "--collector.textfile.directory=/var/lib/prometheus-node-exporter-text" ];
       };
       systemd = {
         enable = true;
