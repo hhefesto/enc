@@ -122,6 +122,11 @@ in
       }
       {
         job_name = "grafana";
+        # Grafana serves from /grafana/ (serve_from_sub_path): its /metrics
+        # answers 301 to https://prometheus.hhefesto.dev/grafana/metrics, and
+        # Prometheus, following it, met nginx's basic auth (401). Scrape the
+        # sub-path on loopback directly.
+        metrics_path = "/grafana/metrics";
         static_configs = [ { targets = [ "127.0.0.1:${toString grafanaPort}" ]; } ];
       }
     ];
