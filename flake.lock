@@ -419,11 +419,11 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1795486861,
-        "narHash": "sha256-z946NlLs1KS60woAJjlusbN1zOFZxBThkWEA5Yo0XU0=",
+        "lastModified": 1795895828,
+        "narHash": "sha256-qHtdouLrQ7pUxNTSay7QZ3AsOFrAbgjuL38rV/4jrk0=",
         "owner": "hhefesto",
         "repo": "bend-frp",
-        "rev": "78e6dd69da3b07419e4518e5a9a01551ce7e11af",
+        "rev": "2506373af6d098018254f2b4fc782180a8858136",
         "type": "github"
       },
       "original": {
@@ -1541,11 +1541,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795812016,
-        "narHash": "sha256-67sruRKWruhBaTFB4bzzCLUmbJ5p04FxwFO5pYF3f4Y=",
+        "lastModified": 1796262027,
+        "narHash": "sha256-AM7ZeCjyuew2zCTznEvhpanwZx7F0rA+UE61Y004uts=",
         "ref": "refs/heads/master",
-        "rev": "5716d84cc01ebe032878e1fb2f5f144819970a84",
-        "revCount": 6,
+        "rev": "237113264e9d35165fd25316e682e9ec52b86565",
+        "revCount": 8,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/directo-devops-site"
       },
