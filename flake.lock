@@ -1656,11 +1656,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796418421,
-        "narHash": "sha256-O0uESUhJBhKTG+fBUzGNbXPtTRu/8OZCvXadKHZqnnU=",
+        "lastModified": 1796420473,
+        "narHash": "sha256-OeqkAwBTR2hrIlDU1x+jXwSOg/AatebzkzTgyWjIpGw=",
         "owner": "hhefesto",
         "repo": "elcubodeleo",
-        "rev": "8b5a7c7dfaa6d2ba4b72a3c83f5dd3fe3f2613e4",
+        "rev": "db5ccb14d7b9d0dabf9c47c91a84e0bdc6196725",
         "type": "github"
       },
       "original": {
