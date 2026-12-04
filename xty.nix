@@ -112,7 +112,7 @@
       "unit aaspectra" "unit wedding-backend" "unit refl"
       "http directo https://directo.hhefesto.dev directo.hhefesto.dev:443:127.0.0.1"
       "http docxty https://docxty.net docxty.net:443:127.0.0.1"
-      "http elcubodeedgar https://elcubodeedgar.hhefesto.dev elcubodeedgar.hhefesto.dev:443:127.0.0.1"
+      "http elcubodeleo https://elcubodeleo.hhefesto.dev elcubodeleo.hhefesto.dev:443:127.0.0.1"
       "http telomare https://telomare.hhefesto.dev telomare.hhefesto.dev:443:127.0.0.1"
       "http cata https://cata.hhefesto.dev cata.hhefesto.dev:443:127.0.0.1"
       "http bendbis https://bendbis.hhefesto.dev bendbis.hhefesto.dev:443:127.0.0.1"
@@ -125,6 +125,7 @@
       "http xpsoasis https://xpsoasis.hhefesto.dev xpsoasis.hhefesto.dev:443:127.0.0.1"
       "http aaspectra https://aaspectra.xpsoasis.hhefesto.dev aaspectra.xpsoasis.hhefesto.dev:443:127.0.0.1"
       "http xty-y-dan https://xty-y-dan.net xty-y-dan.net:443:127.0.0.1"
+      "http elcubodeedgar https://elcubodeedgar.hhefesto.dev elcubodeedgar.hhefesto.dev:443:127.0.0.1"
       "http edgarsrubicscube https://edgarsrubicscube.hhefesto.dev edgarsrubicscube.hhefesto.dev:443:127.0.0.1"
     ];
   };

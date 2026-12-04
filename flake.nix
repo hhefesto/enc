@@ -29,11 +29,12 @@
     # backend runs beside mugen on olimpo, xty serves the site and passes
     # /api/ through olimpo's reverse tunnel.
     mugen-web.url = "git+ssh://git@github.com/hhefesto/mugen-app";
-    # El cubo de Edgar (elcubodeedgar.hhefesto.dev): the page, its solver
-    # compiled to JavaScript for the visitor's own device, and its tables,
-    # all static files that xty serves. It keeps its own nixpkgs and Bend
-    # pins (bend-frp's): no `follows`.
-    elcubodeedgar.url = "github:hhefesto/elcubodeedgar";
+    # El cubo de Leo (elcubodeleo.hhefesto.dev; El cubo de Edgar, at
+    # elcubodeedgar, until 12-04): the page, its solver compiled to
+    # JavaScript for the visitor's own device, and its tables, all static
+    # files that xty serves. It keeps its own nixpkgs and Bend pins
+    # (bend-frp's): no `follows`.
+    elcubodeleo.url = "github:hhefesto/elcubodeleo";
     # Telomare's deck (telomare.hhefesto.dev): a bend-frp page, static files
     # that xty serves. It keeps bend-frp's nixpkgs and Bend pins: no `follows`.
     telomare-site.url = "git+ssh://git@github.com/hhefesto/telomare-site";
@@ -257,8 +258,8 @@
             serverName = "mugen.hhefesto.dev";
           };
 
-          # El cubo de Edgar, Edgar's Rubik's cube (elcubodeedgar.hhefesto.dev,
-          # github:hhefesto/elcubodeedgar): static files, served here. The
+          # El cubo de Leo, Leo's Rubik's cube (elcubodeleo.hhefesto.dev,
+          # github:hhefesto/elcubodeleo): static files, served here. The
           # visitor's own device solves (Bend compiled to JavaScript, a Web
           # Worker per core, the tables fetched once from t/), so the site
           # does not depend on delfos. The workers share the tables in a
@@ -271,7 +272,7 @@
           # browser that cannot share memory between its workers gets a
           # quick way on its own device; the user, 11-16: "I don't want
           # Edgar's site to use delfos at all").
-          services.nginx.virtualHosts."elcubodeedgar.hhefesto.dev" =
+          services.nginx.virtualHosts."elcubodeleo.hhefesto.dev" =
             let
               isolated = ''
                 add_header Cross-Origin-Opener-Policy same-origin always;
@@ -283,7 +284,7 @@
             {
               enableACME = true;
               forceSSL = true;
-              root = "${inputs.elcubodeedgar.packages.x86_64-linux.www}";
+              root = "${inputs.elcubodeleo.packages.x86_64-linux.www}";
               extraConfig = ''
                 etag off;
                 if_modified_since off;
@@ -308,12 +309,20 @@
               ''
               + isolated;
             };
-          # its first address, sent on to the new one (the user, 11-15:
-          # "instead of edgarsrubikscube, name it elcubodeedgar")
+          # its earlier addresses, sent on to the new one with the path (301):
+          # the user, 11-15: "instead of edgarsrubikscube, name it
+          # elcubodeedgar"; 12-04: "rename elcubodeedgar to elcubodeleo ... if
+          # you try to enter elcubodeedgar.hhefesto.dev you should be
+          # redirected to elcubodeleo.hhefesto.dev"
+          services.nginx.virtualHosts."elcubodeedgar.hhefesto.dev" = {
+            enableACME = true;
+            forceSSL = true;
+            globalRedirect = "elcubodeleo.hhefesto.dev";
+          };
           services.nginx.virtualHosts."edgarsrubicscube.hhefesto.dev" = {
             enableACME = true;
             forceSSL = true;
-            globalRedirect = "elcubodeedgar.hhefesto.dev";
+            globalRedirect = "elcubodeleo.hhefesto.dev";
           };
 
           # Telomare's deck (telomare.hhefesto.dev, hhefesto/telomare-site): the

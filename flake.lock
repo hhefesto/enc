@@ -457,11 +457,11 @@
         "nixpkgs": "nixpkgs_13"
       },
       "locked": {
-        "lastModified": 1795486861,
-        "narHash": "sha256-z946NlLs1KS60woAJjlusbN1zOFZxBThkWEA5Yo0XU0=",
+        "lastModified": 1795895828,
+        "narHash": "sha256-qHtdouLrQ7pUxNTSay7QZ3AsOFrAbgjuL38rV/4jrk0=",
         "owner": "hhefesto",
         "repo": "bend-frp",
-        "rev": "78e6dd69da3b07419e4518e5a9a01551ce7e11af",
+        "rev": "2506373af6d098018254f2b4fc782180a8858136",
         "type": "github"
       },
       "original": {
@@ -1190,7 +1190,7 @@
     "bend2_7": {
       "inputs": {
         "nixpkgs": [
-          "elcubodeedgar",
+          "elcubodeleo",
           "bend-frp",
           "nixpkgs"
         ]
@@ -1646,26 +1646,26 @@
         "url": "ssh://git@github.com/hhefesto/docxty"
       }
     },
-    "elcubodeedgar": {
+    "elcubodeleo": {
       "inputs": {
         "bend-frp": "bend-frp_5",
         "nixpkgs": [
-          "elcubodeedgar",
+          "elcubodeleo",
           "bend-frp",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795513216,
-        "narHash": "sha256-I4/2P8s7N0WbXIMQRW8JFoqTDtVLBjmcDvkCm7msjO0=",
+        "lastModified": 1796418421,
+        "narHash": "sha256-O0uESUhJBhKTG+fBUzGNbXPtTRu/8OZCvXadKHZqnnU=",
         "owner": "hhefesto",
-        "repo": "elcubodeedgar",
-        "rev": "562a089c56bda3a2fe3a9092d3148b6f9eba0517",
+        "repo": "elcubodeleo",
+        "rev": "8b5a7c7dfaa6d2ba4b72a3c83f5dd3fe3f2613e4",
         "type": "github"
       },
       "original": {
         "owner": "hhefesto",
-        "repo": "elcubodeedgar",
+        "repo": "elcubodeleo",
         "type": "github"
       }
     },
@@ -3003,7 +3003,7 @@
         "directo": "directo",
         "directo-devops-site": "directo-devops-site",
         "docxty": "docxty",
-        "elcubodeedgar": "elcubodeedgar",
+        "elcubodeleo": "elcubodeleo",
         "flake-parts": "flake-parts_5",
         "home-manager": "home-manager_3",
         "horas": "horas",

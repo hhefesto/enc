@@ -349,7 +349,7 @@ in
           }
           {
             targets = [
-              "https://elcubodeedgar.hhefesto.dev/"
+              "https://elcubodeleo.hhefesto.dev/"
               "https://telomare.hhefesto.dev/"
               "https://cata.hhefesto.dev/"
               "https://bendbis.hhefesto.dev/"
