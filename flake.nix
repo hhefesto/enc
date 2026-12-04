@@ -43,6 +43,10 @@
     # bendbis's page (bendbis.hhefesto.dev): a bend-frp page like cata-site,
     # with its own bend-frp pins: no `follows`.
     bendbis-site.url = "git+ssh://git@github.com/hhefesto/bendbis-site";
+    # The telomare-laws report (telomare-laws.hhefesto.dev): Telomare rebuilt
+    # from its laws by a sandboxed model, judged; a bend-frp page like
+    # telomare-site, with its own bend-frp pins: no `follows`.
+    telomare-laws-site.url = "git+ssh://git@github.com/hhefesto/telomare-laws-site";
     # directo's infrastructure deck (directo-devops.hhefesto.dev), for Flox's
     # Infrastructure & Operations team: a bend-frp page like telomare-site,
     # with its own bend-frp pins: no `follows`.  Since 2026-12-02 it lives in
@@ -375,6 +379,26 @@
             enableACME = true;
             forceSSL = true;
             root = "${inputs.directo-devops-site.packages.x86_64-linux.www}";
+            extraConfig = ''
+              etag off;
+              if_modified_since off;
+              add_header X-Content-Type-Options nosniff always;
+            '';
+            locations."/".extraConfig = "expires 5m;";
+            locations."= /".extraConfig = "expires -1;";
+            locations."= /index.html".extraConfig = "expires -1;";
+          };
+
+          # The telomare-laws report (telomare-laws.hhefesto.dev,
+          # hhefesto/telomare-laws-site): Telomare rebuilt from nine sealed laws,
+          # proved, judged on hidden programs (the user, 12-04: "I want a full
+          # deck ... I also want a hhefesto.dev subdomain linked to that"). Same
+          # static-file rules as telomare's deck. Its DNS record (A, proxied)
+          # was made before this, through Cloudflare's API, 12-04.
+          services.nginx.virtualHosts."telomare-laws.hhefesto.dev" = {
+            enableACME = true;
+            forceSSL = true;
+            root = "${inputs.telomare-laws-site.packages.x86_64-linux.www}";
             extraConfig = ''
               etag off;
               if_modified_since off;

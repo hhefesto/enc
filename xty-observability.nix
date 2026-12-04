@@ -353,6 +353,7 @@ in
               "https://telomare.hhefesto.dev/"
               "https://cata.hhefesto.dev/"
               "https://bendbis.hhefesto.dev/"
+              "https://telomare-laws.hhefesto.dev/"
               "https://xpsoasis-devops.hhefesto.dev/"
             ];
             labels = { service = "static-sites"; };
