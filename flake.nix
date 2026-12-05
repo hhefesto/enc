@@ -53,6 +53,13 @@
     # with its own bend-frp pins: no `follows`.  Since 2026-12-02 it lives in
     # directo's own repository (devops-site/, with its history).
     directo-devops-site.url = "git+ssh://git@github.com/hhefesto/directo?dir=devops-site";
+    # The CUDA release lab's deck (cuda-release-lab.hhefesto.dev), for
+    # NVIDIA's Kitmaker team (JR2029346): a bend-frp page in the lab's own
+    # repository (deck/), with its own bend-frp pins: no `follows`. The
+    # user, 12-05: "something similar to what we did for Flox (the deck +
+    # infra code) ... no rented or remote server"; "you can create a new
+    # github repo, commit, push and deploy".
+    cuda-release-lab.url = "github:hhefesto/cuda-release-lab";
     # xpsoasis's infrastructure deck (xpsoasis-devops.hhefesto.dev), the same
     # kind of page: its own bend-frp pins, no `follows`.
     xpsoasis-devops-site.url = "git+ssh://git@github.com/hhefesto/xpsoasis-devops-site";
@@ -388,6 +395,25 @@
             enableACME = true;
             forceSSL = true;
             root = "${inputs.directo-devops-site.packages.x86_64-linux.www}";
+            extraConfig = ''
+              etag off;
+              if_modified_since off;
+              add_header X-Content-Type-Options nosniff always;
+            '';
+            locations."/".extraConfig = "expires 5m;";
+            locations."= /".extraConfig = "expires -1;";
+            locations."= /index.html".extraConfig = "expires -1;";
+          };
+
+          # The CUDA release lab's deck (cuda-release-lab.hhefesto.dev,
+          # hhefesto/cuda-release-lab, deck/): the lab itself runs only on
+          # olimpo, in VMs; this is its page. Same static-file rules as the
+          # other decks. Its DNS record (A, proxied) is made through
+          # Cloudflare's API, 12-05.
+          services.nginx.virtualHosts."cuda-release-lab.hhefesto.dev" = {
+            enableACME = true;
+            forceSSL = true;
+            root = "${inputs.cuda-release-lab.packages.x86_64-linux.www}";
             extraConfig = ''
               etag off;
               if_modified_since off;

@@ -355,6 +355,7 @@ in
               "https://bendbis.hhefesto.dev/"
               "https://telomare-laws.hhefesto.dev/"
               "https://xpsoasis-devops.hhefesto.dev/"
+              "https://cuda-release-lab.hhefesto.dev/"
             ];
             labels = { service = "static-sites"; };
           }
