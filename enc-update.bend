@@ -16,6 +16,8 @@ import Base
 #   enc-update health      this machine's checks, one line each: ok|fail TAB name TAB detail
 #   enc-update guard FILE  may a `nix build --dry-run` that printed FILE go on?
 #                          (exit 0 yes, 1 no: it would build a forbidden derivation)
+#   enc-update newer NEW CUR  may a switch from the system CUR to the system NEW
+#                          go on? (exit 0 yes, 1 no: NEW's nixpkgs is older)
 #   enc-update run         the builder's cycle (olimpo, from its timer)
 #   enc-update run --now   the same, even if not idle or already done today
 #   enc-update status      what the last cycle did
@@ -230,6 +232,71 @@ def bad.of(+fs: List<&2, String>, ns: List<&2, String>) -> List<&2, String>:
 # the forbidden derivations a dry run's output would build; none: go on
 def guard(+fs: List<&2, String>, out: String) -> List<&2, String>:
   bad.of(fs, to.build(lines(out)))
+
+# The nixpkgs guard ---------------------------------------------------------------------
+#
+# A switch must never take a machine back to an older nixpkgs (the user,
+# 2026-12-05, after `ns` took olimpo from nixpkgs c555305 (12-01) back to
+# 2786a2a (11-21): "Make me a way to safeguard against this"). That rebuild
+# came from ~/src/enc's lock, older than the one enc-update had switched
+# olimpo to from its own clone. Every machine with enc-update runs this
+# before each switch (enc-update.nix: system.preSwitchChecks). Going back on
+# purpose: enc-update's own switch back after a break sets ENC_OLDER_OK=1
+# in the switch's environment (systemd-run --setenv); by hand,
+# NIXOS_NO_CHECK=1 (nixos-rebuild-ng passes on only that one, and it skips
+# every pre-switch check).
+
+# Dates stay strings: as unary Nats (20261201n) the laws' proofs would build
+# terms 20 million deep (that build took 29 GB and the OOM killer took mugen
+# with it, 2026-12-05). Two 8-digit strings order as their numbers do.
+
+# an 8-digit date as it is; anything else "" (unknown)
+def date8(+d: String) -> String:
+  Bool.pick(String, Bool.and(Nat.is_eq(String.length(d), 8n), List.all(~&2, ~Char, ~Char.is_digit, String.to_list(d))), d, "")
+
+# a NixOS version's nixpkgs date: "27.05.20261201.c555305" "20261201";
+# anything else "" (unknown)
+def nixos.date.of(fs: List<&2, String>) -> String:
+  match fs:
+    case _ <> _ <> d <> _:
+      date8(d)
+    case _:
+      ""
+
+def nixos.date(s: String) -> String:
+  nixos.date.of(String.split(String.trim(s), '.'))
+
+# why a switch from the system whose version is cur to the one whose
+# version is new may not go on; none: it may (an unknown date never stops it)
+def older.why(+new: String, +cur: String) -> List<&2, String>:
+  +n = nixos.date(new)
+  +c = nixos.date(cur)
+  +fine = Bool.or(Bool.or(String.is_empty(n), String.is_empty(c)), Bool.not(String.is_lt(n, c)))
+  keep.put(fine, "its nixpkgs (" ++ String.trim(new) ++ ") is older than the running system's (" ++ String.trim(cur) ++ ")", Nil{})
+
+law older_nixpkgs_is_refused:
+  {len(older.why("26.11.20261121.2786a2a", "27.05.20261201.c555305")) == 1n : Nat}
+
+def older_nixpkgs_is_refused():
+  {==}
+
+law newer_nixpkgs_goes_on:
+  {older.why("27.05.20261201.c555305", "26.11.20261121.2786a2a") == [] : List<&2, String>}
+
+def newer_nixpkgs_goes_on():
+  {==}
+
+law same_nixpkgs_goes_on:
+  {older.why("26.11.20261121.2786a2a\n", "26.11.20261121.2786a2a") == [] : List<&2, String>}
+
+def same_nixpkgs_goes_on():
+  {==}
+
+law unknown_version_goes_on:
+  {older.why("", "27.05.20261201.c555305") == [] : List<&2, String>}
+
+def unknown_version_goes_on():
+  {==}
 
 # Health -------------------------------------------------------------------------------
 
@@ -814,6 +881,29 @@ def cmd.guard(path: String) -> IO(Unit):
     t : String <- file.text(path)
     guard.exit(guard(conf.all(c, "forbid"), t))
 
+# enc-update newer NEW CUR ----------------------------------------------------------------------------------
+
+def newer.exit(why: List<&2, String>) -> IO(Unit):
+  match why:
+    case Nil{}:
+      IO.print("enc-update: nixpkgs not older, the switch goes on")
+    case +w <> t:
+      do IO<Unit>:
+        IO.print("enc-update: switch REFUSED: " ++ w)
+        IO.print("  The running system came from a newer lock: enc-update's (its clone")
+        IO.print("  /var/lib/enc-update/u/enc, or the branch enc-update of ~/src/enc).")
+        IO.print("  Update ~/src/enc's lock first (nix flake update), or, to go back on")
+        IO.print("  purpose (every pre-switch check skipped):")
+        IO.print("    NIXOS_NO_CHECK=1 nixos-rebuild switch --sudo --flake ~/src/enc")
+        IO.exit(1)
+
+# the two systems (store paths, or any directory with a nixos-version)
+def cmd.newer(new: String, cur: String) -> IO(Unit):
+  do IO<Unit>:
+    +n : String <- file.text(new ++ "/nixos-version")
+    +c : String <- file.text(cur ++ "/nixos-version")
+    newer.exit(older.why(n, c))
+
 # enc-update run: the builder's cycle -----------------------------------------------------------------------------
 
 def state() -> String:
@@ -931,10 +1021,12 @@ def health.of(+c: List<&2, String>, +t: Target) -> IO(List<&2, Check>):
 
 # the system profile set to p and switched to, in a unit of its own (a
 # restarted sshd, or this service's own restart, can't stop it halfway)
-def switch(+c: List<&2, String>, +t: Target, +p: String) -> IO(Bool):
+# older: "0" going forward, "1" switching back (the nixpkgs guard lets
+# only a switch back go to an older nixpkgs)
+def switch(+c: List<&2, String>, +t: Target, +p: String, older: String) -> IO(Bool):
   do IO<Bool>:
     +a : Ran <- on(c, t, "nix-env", ["-p", "/nix/var/nix/profiles/system", "--set", p], 600000)
-    +b : Ran <- on(c, t, "systemd-run", ["--unit=enc-update-switch-" ++ String.take(String.drop(p, 11n), 8n), "--collect", "--wait", "--quiet", "--service-type=exec", p ++ "/bin/switch-to-configuration", "switch"], 3600000)
+    +b : Ran <- on(c, t, "systemd-run", ["--unit=enc-update-switch-" ++ String.take(String.drop(p, 11n), 8n), "--collect", "--wait", "--quiet", "--service-type=exec", "--setenv=ENC_OLDER_OK=" ++ older, p ++ "/bin/switch-to-configuration", "switch"], 3600000)
     IO.sleep(5000)
     now : String <- system(c, t)
     return String.eq(now, p)
@@ -945,7 +1037,7 @@ def settle() -> IO(Unit):
 def back(+c: List<&2, String>, +t: Target, +old: String, +why: String) -> IO(Went):
   do IO<Went>:
     logline(tname(t) ++ ": broken (" ++ why ++ "): switching back to " ++ old)
-    ok : Bool <- switch(c, t, old)
+    ok : Bool <- switch(c, t, old, "1")
     settle()
     hs : List<&2, Check> <- health.of(c, t)
     +bad : List<&2, String> = broke(Nil{}, hs)
@@ -1010,7 +1102,7 @@ def go.copied(ok: Bool, +c: List<&2, String>, +t: Target, +p: String, +old: Stri
       IO.pure(Went, WSkip{"copying its system there FAILED: " ++ ends(tail.of(cp), 300n)})
     case True{}:
       do IO<Went>:
-        sw : Bool <- switch(c, t, p)
+        sw : Bool <- switch(c, t, p, "0")
         after.switch(sw, c, t, old, before)
 
 def go.target(+c: List<&2, String>, +t: Target, +p: String, +old: String, gbad: List<&2, String>) -> IO(Went):
@@ -1333,7 +1425,22 @@ def cmd.status() -> IO(Unit):
 # main ------------------------------------------------------------------------------------------------------
 
 def usage() -> String:
-  "usage: enc-update idle | health | guard FILE | run [--now] | status"
+  "usage: enc-update idle | health | guard FILE | newer NEW CUR | run [--now] | status"
+
+# newer NEW CUR (split in two: a three-element pattern never matched)
+def newer.args.cur(n: String, xs: List<String>) -> IO(Unit):
+  match xs:
+    case c <> Nil{}:
+      cmd.newer(n, c)
+    case _:
+      IO.die(Unit, 2, usage())
+
+def newer.args(xs: List<String>) -> IO(Unit):
+  match xs:
+    case n <> rest:
+      newer.args.cur(n, rest)
+    case Nil{}:
+      IO.die(Unit, 2, usage())
 
 def args(xs: List<String>) -> IO(Unit):
   match xs:
@@ -1343,6 +1450,8 @@ def args(xs: List<String>) -> IO(Unit):
       cmd.health()
     case "guard" <> p <> Nil{}:
       cmd.guard(p)
+    case "newer" <> rest:
+      newer.args(rest)
     case "run" <> Nil{}:
       do IO<Unit>:
         +c : List<&2, String> <- conf()

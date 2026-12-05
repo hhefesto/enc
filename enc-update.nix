@@ -103,6 +103,14 @@ in
 
   config = mkIf cfg.enable {
     environment.systemPackages = [ pkg ];
+
+    # never back to an older nixpkgs (enc-update.bend, "The nixpkgs guard");
+    # $1 is the new system; going back on purpose: ENC_OLDER_OK=1 (set by
+    # enc-update's switch back), or by hand NIXOS_NO_CHECK=1 (which skips
+    # every pre-switch check: nixos-rebuild-ng passes on no other variable)
+    system.preSwitchChecks.enc-nixpkgs-not-older = ''
+      [ "''${ENC_OLDER_OK:-0}" = 1 ] || ${pkg}/bin/enc-update newer "$1" /run/current-system
+    '';
     environment.etc."enc-update/config".text = configText;
     environment.etc."enc-update/health".text = concatMapStrings (h: h + "\n") cfg.health;
 
