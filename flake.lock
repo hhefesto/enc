@@ -1712,11 +1712,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796420473,
-        "narHash": "sha256-OeqkAwBTR2hrIlDU1x+jXwSOg/AatebzkzTgyWjIpGw=",
+        "lastModified": 1796486909,
+        "narHash": "sha256-EnNTRDBdXE5vhOeK3B41kstEO3uhRI37PLSQdoKTIms=",
         "owner": "hhefesto",
         "repo": "elcubodeleo",
-        "rev": "db5ccb14d7b9d0dabf9c47c91a84e0bdc6196725",
+        "rev": "052b09965504bf9be2fd5e1a9d80762baa48ecc1",
         "type": "github"
       },
       "original": {
