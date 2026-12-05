@@ -63,6 +63,11 @@
     # xpsoasis's infrastructure deck (xpsoasis-devops.hhefesto.dev), the same
     # kind of page: its own bend-frp pins, no `follows`.
     xpsoasis-devops-site.url = "git+ssh://git@github.com/hhefesto/xpsoasis-devops-site";
+    # encaje (encaje.hhefesto.dev): check a drawing's proportions against
+    # its reference, from the phone's camera; a bend-frp page, static files
+    # that xty serves (the photos never leave the phone). Its own bend-frp
+    # pins: no `follows`. The user, 12-05: "commit, push and publish encaje".
+    encaje.url = "git+ssh://git@github.com/hhefesto/encaje";
     docxty.url = "git+ssh://git@github.com/hhefesto/docxty";
     wedding-page.url = "github:hhefesto/wedding-website";
     directo.url = "git+ssh://git@github.com/hhefesto/directo";
@@ -414,6 +419,26 @@
             enableACME = true;
             forceSSL = true;
             root = "${inputs.cuda-release-lab.packages.x86_64-linux.www}";
+            extraConfig = ''
+              etag off;
+              if_modified_since off;
+              add_header X-Content-Type-Options nosniff always;
+            '';
+            locations."/".extraConfig = "expires 5m;";
+            locations."= /".extraConfig = "expires -1;";
+            locations."= /index.html".extraConfig = "expires -1;";
+          };
+
+          # encaje (encaje.hhefesto.dev, hhefesto/encaje): a reference and a
+          # canvas photographed (or picked) on the phone, pins on both, the
+          # fitted reference over the canvas and the corrections in cm. All
+          # on the visitor's device: no /api/, nothing uploaded. Same
+          # static-file rules as the decks. Its DNS record (A, proxied) is
+          # made through Cloudflare's API, 12-05.
+          services.nginx.virtualHosts."encaje.hhefesto.dev" = {
+            enableACME = true;
+            forceSSL = true;
+            root = "${inputs.encaje.packages.x86_64-linux.www}";
             extraConfig = ''
               etag off;
               if_modified_since off;
