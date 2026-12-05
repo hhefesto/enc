@@ -1435,11 +1435,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1796480292,
-        "narHash": "sha256-hq0owdeC6T9r2RxlfU7fN0UwDA3uhIFnlP/GfU2mYJA=",
+        "lastModified": 1796485093,
+        "narHash": "sha256-xhVekAFF9O79izbyz1UGlES1rRi+bm0faX9kTS7y9EE=",
         "owner": "hhefesto",
         "repo": "cuda-release-lab",
-        "rev": "744d782c0f23bd5eb359d3bcbb09b6ee0980d5e6",
+        "rev": "403c4ad923a380e0fd7cbd48e621bb213d3cc341",
         "type": "github"
       },
       "original": {
