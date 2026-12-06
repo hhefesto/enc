@@ -144,9 +144,6 @@ in
     extraGroups = [ "wheel" ];
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJcDIsto/6GS7XwTl+uVo4ABeRlRjDwAU0HHy8irqLaB hhefesto@olimpo"
                                     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH2Ttj29zyClCr8pSobzAIJVcsEuL4GsPY7+aiK5eaA1"
-                                    # olimpo's ~/.ssh/id_ecdsa (ECDSA P-384, 2026-12-06), added beside the
-                                    # Ed25519 keys above, which stay
-                                    "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBNxOZygtQIWP27QB+1m3uzQ/U3/uSf12wck2o0yA3CbQu8hKXbw76wLTVpk7G7VCv/cZS+y62Q8NayZeFOrYqs8t3DztINWrosMVo9HxGflW10E4SzcS87/9zIeM0MrUxw== hhefesto@olimpo"
                                   ];
     shell = pkgs.zsh;
     # tmux's socket lives in $XDG_RUNTIME_DIR (programs.tmux.secureSocket);
