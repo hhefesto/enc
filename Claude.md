@@ -25,6 +25,8 @@ Primary languages: **Nix, Haskell, Agda**. Strongly prefers functional, type-dri
 | `audio-keep.hs` / `audio-keep.nix` | olimpo's user service `audio-keep` (in `olimpo.nix`): puts the sound back on the sink it was on before the screen blanked (the BenQ's HDMI sink goes away under DPMS). `journalctl --user -u audio-keep`. |
 | `olimpo.nix` / `delfos.nix` / `xty.nix` + `hardware-configuration-*.nix` | Per-host. olimpo↔delfos share LAN ssh-ng binary caches; delfos has dynamic timezone; xty is the headless production server (62.238.6.4, fail2ban, keys-only SSH). |
 | `secrets/` | agenix: `secrets.nix` recipients + `user-password.age` (rotate: `secrets/rotate-user-password.sh`). |
+| `ssh-keys` / `ssh-keys.nix` | Every ssh key that may log in, one line each: a place (`hhefesto@*`, `root@xty`, `hhefesto@xty`, `root@delfos`), then the line as `authorized_keys` takes it. `configuration-core.nix`, `xty.nix` and `delfos.nix` read it with `(import ./ssh-keys.nix) "PLACE"`. See "ssh keys and their rotation". |
+| `rotate-keys.bend` / `rotate-keys.nix` | `nix run .#rotate-keys`: the user rotates his ssh key himself, in his own terminal (Bend, with its laws; the `.nix` is the shim and the dry run). |
 | `xmonad.hs`, `xmobarrc-olimpo`, `xmobarrc-delfos` | xmonad config; `@xmonadShortenLength@` substituted per host. `myTerminal = "myterm"` (tmux wrapper from `configuration-gui.nix`). |
 | `spacemacs`, `spacemacs.rev` | `~/.spacemacs` (symlinked here, edited live from Emacs) and the recorded Spacemacs core commit. See "Spacemacs setup". |
 
@@ -67,6 +69,45 @@ Binary caches: `hercules-ci.cachix.org`, `telomare.cachix.org`, `claude-code.cac
 - **Build after changes**: `nix build .#nixosConfigurations.olimpo.config.system.build.toplevel -L`.
 
 ---
+
+## ssh keys and their rotation
+
+`./ssh-keys` is the one file that says which ssh key logs in where. A key is
+told by the key itself (the base64 part), never by its label: until
+2026-12-06 the labels were wrong (the key labelled `hhefesto@olimpo` is the
+file `~/.ssh/xpsoasis-ed25519`, the one the agent holds; the one labelled
+`hhefesto@delfos` is `~/.ssh/hetzner_ed25519` on olimpo, which is also the
+mugen-web tunnel's key and the agenix admin recipient; the unlabelled one is
+`~/.ssh/id_ed25519`, enc-update's unattended login).
+
+`nix run .#rotate-keys` (the user, 2026-12-06: "I want a nix flake app in
+enc to be able to rotate my keys by my own on a separate terminal and with
+no way for mugen to have read them") is run **by the user, in his own
+terminal, never by an agent**: it refuses without a terminal, and the new
+key's passphrase is asked by ssh-keygen, ssh and ssh-add themselves.
+
+- Phases, each asked first and safe to repeat: `new` (ssh-keygen makes an
+  ECDSA P-384 key with a passphrase; its line goes into `./ssh-keys` beside
+  the old ones; one local commit), `labels` (labels set to `FILE@MACHINE`),
+  `deploy` (the closure diff against the system xty runs, then
+  `deploy-xty`), `verify` (xty with only the new key, no agent), `github`
+  (`gh ssh-key add`), `retire` (old keys out, key by key, on a typed yes;
+  then a deploy under a private ssh-agent that holds only the new key).
+  `status` lists every key with its file, its places and what needs it.
+- `-- dry-run` does all of it twice on throwaway keys in a temporary HOME
+  and a temporary copy of the repo, with stand-ins for ssh, nix and gh; an
+  agent may run that one. `checks.rotate-keys` runs it in the sandbox, and
+  the build of `rotate-keys.bend` proves its laws.
+- It never edits `hhefesto@xty` (the tunnel) or `root@delfos`
+  (enc-update), never touches `secrets/`, host keys or `lan-cache.nix`,
+  never deletes a file under `~/.ssh`, never pushes.
+- agenix cannot encrypt to ECDSA: the admin recipient stays the Ed25519 key
+  (`hetzner_ed25519`), and `secrets/` is not rekeyed by a rotation.
+- `~/.ssh/id_ed25519` (no passphrase) cannot be retired until enc-update has
+  a restricted key of its own: its ssh runs from a system unit with no
+  agent. rotate-keys keeps that key unless told "retire anyway".
+- A key made by an agent, or one that ever had no passphrase, is a key an
+  agent could read: it must not be authorized anywhere.
 
 ## LLM transcripts
 

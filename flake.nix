@@ -990,8 +990,47 @@
               deploy .#xty
             '';
           };
+
+          # rotate-keys (rotate-keys.bend, rotate-keys.nix): the user's ssh
+          # key rotated by himself in his own terminal. Its config comes from
+          # this repo's own options, so it names the keys that are in use
+          # without a second list to keep: where deploys log in, the places
+          # of ./ssh-keys it may edit, the key files enc-update (the builder's
+          # user's ~/.ssh/id_ed25519, ssh's default, from a unit with no
+          # agent) and the mugen-web tunnel use, and agenix's recipients.
+          rotateKeys =
+            let
+              olimpoCfg = self.nixosConfigurations.olimpo.config;
+              node = self.deploy.nodes.xty;
+              encUser = olimpoCfg.services.enc-update.user;
+              recipients = lib.unique (lib.concatMap (s: s.publicKeys) (builtins.attrValues (import ./secrets/secrets.nix)));
+              blob = k: builtins.elemAt (lib.splitString " " k) 1;
+            in
+            import ./rotate-keys.nix {
+              inherit pkgs;
+              bend = inputs.bend2.packages.${system}.default;
+              conf = lib.concatMapStrings (l: l + "\n") ([
+                "user ${encUser}"
+                "xty ${node.profiles.system.sshUser}@${node.hostname}"
+                "xty.place root@xty"
+                "rotate hhefesto@*"
+                "rotate root@xty"
+                "need enc-update ${olimpoCfg.users.users.${encUser}.home}/.ssh/id_ed25519"
+                "need tunnel ${olimpoCfg.services.mugen-web.origin.tunnel.identityFile}"
+              ] ++ map (k: "agenix ${blob k}") recipients);
+            };
         in {
         checks.pre-deploy-xty = preDeployXty;
+
+        # rotate-keys' laws (its build proves them) and its dry run, on
+        # throwaway keys in the sandbox
+        checks.rotate-keys = rotateKeys.check;
+
+        # `nix run .#rotate-keys` in your own terminal; `-- dry-run` anywhere
+        apps.rotate-keys = {
+          type = "app";
+          program = "${rotateKeys.app}/bin/rotate-keys";
+        };
 
         apps.check-docxty-backups = {
           type = "app";
@@ -1035,6 +1074,8 @@
             inherit pkgs;
             bend = inputs.bend2.packages.${pkgs.stdenv.hostPlatform.system}.default;
           };
+          # `nix run .#rotate-keys`, as apps.rotate-keys
+          rotate-keys = rotateKeys.app;
           delfos = hosts.delfos.config.system.build.toplevel;
           olimpo = hosts.olimpo.config.system.build.toplevel;
           xty = hosts.xty.config.system.build.toplevel;
