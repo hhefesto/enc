@@ -1,0 +1,23 @@
+# The ssh keys that may log in to these machines: one line each, a place,
+# one space, then the line as authorized_keys takes it. ssh-keys.nix reads
+# it for configuration-core.nix, xty.nix and delfos.nix; a rotation edits
+# this file only (`nix run .#rotate-keys`, rotate-keys.bend).
+#
+# The places:
+#   hhefesto@*    hhefesto on every machine (configuration-core.nix)
+#   root@xty      root on xty: deploys, enc-update
+#   hhefesto@xty  the mugen-web tunnel from olimpo: it may only open
+#                 127.0.0.1:3008 there (xty.nix). rotate-keys never edits it.
+#   root@delfos   enc-update's login from olimpo (delfos.nix). rotate-keys
+#                 never edits it.
+#
+# The label at a line's end is free text; the key is the part before it.
+# `nix run .#rotate-keys -- status` says which file under ~/.ssh each key
+# is, by the key itself, and what needs it.
+hhefesto@* ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJcDIsto/6GS7XwTl+uVo4ABeRlRjDwAU0HHy8irqLaB hhefesto@olimpo
+hhefesto@* ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH2Ttj29zyClCr8pSobzAIJVcsEuL4GsPY7+aiK5eaA1
+root@xty ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJcDIsto/6GS7XwTl+uVo4ABeRlRjDwAU0HHy8irqLaB hhefesto@olimpo
+root@xty ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAolzCtF1t8rPKSRzvREQPBUjxRAi5medog8Ebi0n/G hhefesto@delfos
+root@xty ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH2Ttj29zyClCr8pSobzAIJVcsEuL4GsPY7+aiK5eaA1
+hhefesto@xty restrict,port-forwarding,permitlisten="127.0.0.1:3008" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAolzCtF1t8rPKSRzvREQPBUjxRAi5medog8Ebi0n/G mugen-web tunnel from olimpo
+root@delfos ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH2Ttj29zyClCr8pSobzAIJVcsEuL4GsPY7+aiK5eaA1

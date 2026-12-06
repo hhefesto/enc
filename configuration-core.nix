@@ -142,9 +142,8 @@ in
     home = "/home/hhefesto";
     description = "Daniel Herrera";
     extraGroups = [ "wheel" ];
-    openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJcDIsto/6GS7XwTl+uVo4ABeRlRjDwAU0HHy8irqLaB hhefesto@olimpo"
-                                    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH2Ttj29zyClCr8pSobzAIJVcsEuL4GsPY7+aiK5eaA1"
-                                  ];
+    # ./ssh-keys, the one file a key rotation edits (rotate-keys.bend)
+    openssh.authorizedKeys.keys = (import ./ssh-keys.nix) "hhefesto@*";
     shell = pkgs.zsh;
     # tmux's socket lives in $XDG_RUNTIME_DIR (programs.tmux.secureSocket);
     # without lingering systemd removes it on last logout and detached

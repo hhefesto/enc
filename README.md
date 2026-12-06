@@ -36,9 +36,10 @@ Once, on olimpo:
 On the iPhone: the Tailscale app, signed in with the same account and
 connected. Then, in Blink, `mosh hhefesto@olimpo` (or `ssh`): the login
 attaches to tmux's `main` session (`configuration-core.nix`), so mugen
-running there is where you left it. Blink's public key must be in
-`users.users.hhefesto.openssh.authorizedKeys.keys`
-(`configuration-core.nix`), followed by a rebuild.
+running there is where you left it. Blink's public key must be a
+`hhefesto@*` line of `./ssh-keys` (which `configuration-core.nix` reads
+for `users.users.hhefesto.openssh.authorizedKeys.keys`), followed by a
+rebuild.
 
 Every day: nothing. `tailscaled` starts at boot and keeps the login;
 `tailscale down` / `tailscale up` take olimpo off the tailnet and back.

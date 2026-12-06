@@ -81,21 +81,17 @@
     "L+ /home/hhefesto/.spacemacs - - - - ${./spacemacs}"
   ];
 
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJcDIsto/6GS7XwTl+uVo4ABeRlRjDwAU0HHy8irqLaB hhefesto@olimpo"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAolzCtF1t8rPKSRzvREQPBUjxRAi5medog8Ebi0n/G hhefesto@delfos"
-    # olimpo's ~/.ssh/id_ed25519 (no passphrase): enc-update's ssh and nix
-    # copy, which run from a system unit with no ssh agent (enc-update.nix)
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH2Ttj29zyClCr8pSobzAIJVcsEuL4GsPY7+aiK5eaA1"
-  ];
+  # root's keys here are ./ssh-keys' root@xty lines, the one file a key
+  # rotation edits (rotate-keys.bend). One of them is olimpo's
+  # ~/.ssh/id_ed25519 (no passphrase): enc-update's ssh and nix copy, which
+  # run from a system unit with no ssh agent (enc-update.nix).
+  users.users.root.openssh.authorizedKeys.keys = (import ./ssh-keys.nix) "root@xty";
 
   # olimpo's reverse tunnel for mugen-web (services.mugen-web.origin.tunnel
   # there) logs in as hhefesto with this key, from a system unit with no
   # ssh agent: the key may only open 127.0.0.1:3008 here (no shell, no pty,
-  # no other forward).
-  users.users.hhefesto.openssh.authorizedKeys.keys = [
-    ''restrict,port-forwarding,permitlisten="127.0.0.1:3008" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAolzCtF1t8rPKSRzvREQPBUjxRAi5medog8Ebi0n/G mugen-web tunnel from olimpo''
-  ];
+  # no other forward). The line is ./ssh-keys' hhefesto@xty one.
+  users.users.hhefesto.openssh.authorizedKeys.keys = (import ./ssh-keys.nix) "hhefesto@xty";
 
   # enc-update: xty is updated by olimpo (olimpo.nix), last, only from 3 to
   # 6 in the morning and quiet; every site checked on xty itself before and
