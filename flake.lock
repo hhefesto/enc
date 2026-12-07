@@ -1649,11 +1649,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796624753,
-        "narHash": "sha256-p1vvV7zFGh33zGn8fTwI4IDqXIZ0j+L5dIjqe44Lnak=",
+        "lastModified": 1796627538,
+        "narHash": "sha256-9ClUkklZdgPzR48Q3R9QaMScMB/r2HEQPkr67rY11Us=",
         "ref": "refs/heads/master",
-        "rev": "c98144c9723cd616bd1d62e3d7fbaf829f7d44ba",
-        "revCount": 16,
+        "rev": "13f9dd687d399db796c184bf683a96a670482500",
+        "revCount": 17,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/bendbis-site"
       },
