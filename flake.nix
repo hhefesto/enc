@@ -423,6 +423,8 @@
               etag off;
               if_modified_since off;
               add_header X-Content-Type-Options nosniff always;
+              charset utf-8;
+              charset_types text/plain text/markdown;
             '';
             locations."/".extraConfig = "expires 5m;";
             locations."= /".extraConfig = "expires -1;";

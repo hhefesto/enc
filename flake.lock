@@ -1781,11 +1781,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1796609750,
-        "narHash": "sha256-Fy/rIpNTb2OiUlQ+K6jI25chxlv6/v3bvWLV8xGiPlI=",
+        "lastModified": 1796670797,
+        "narHash": "sha256-MbcqZ9vf+A35LZyB4/VkfsQgebClvh+aFNzeAIf654A=",
         "owner": "hhefesto",
         "repo": "cuda-release-lab",
-        "rev": "80e7ec07dd3eaf0e539780e0837aa42a837f7066",
+        "rev": "f472a3fcf9cc63a47fd7abd5aab689dd106b7356",
         "type": "github"
       },
       "original": {
