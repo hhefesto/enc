@@ -3708,11 +3708,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796617494,
-        "narHash": "sha256-fmNOum4c/7tavx+fI5fHNTjGbS1CrYp/vfFzykUSR/M=",
+        "lastModified": 1796619369,
+        "narHash": "sha256-tnOREpjZ+TyT1sM9mRQxnt6GTX7JJquojPPBtX8rI1Y=",
         "ref": "refs/heads/master",
-        "rev": "16651f6ebded6380a959fb4f5f23ce77f3a14415",
-        "revCount": 9,
+        "rev": "f7afd922edb7ef6fa1740e1a670b224ecea1c4b7",
+        "revCount": 10,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/telomare-laws-site"
       },
