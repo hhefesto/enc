@@ -224,6 +224,33 @@
         "type": "github"
       }
     },
+    "bend-deck": {
+      "inputs": {
+        "bend-frp": [
+          "bendbis-site",
+          "bend-frp"
+        ],
+        "nixpkgs": [
+          "bendbis-site",
+          "bend-deck",
+          "bend-frp",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796607596,
+        "narHash": "sha256-K89RFTE4sNJrfdYLWsAByiu2sqM8FQ6KtvVf8/Vi3ZM=",
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "rev": "1f059228a9ded67ff2e98ab7496990610ed1ac00",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "type": "github"
+      }
+    },
     "bend-entropy": {
       "inputs": {
         "bend-frp": [
@@ -1340,6 +1367,7 @@
     },
     "bendbis-site": {
       "inputs": {
+        "bend-deck": "bend-deck",
         "bend-frp": "bend-frp",
         "nixpkgs": [
           "bendbis-site",
@@ -1348,11 +1376,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796603403,
-        "narHash": "sha256-ZZM4UxThXkjiWXLuw9tn64l/SxbglVyEa+oW7s4lzms=",
+        "lastModified": 1796607776,
+        "narHash": "sha256-szF1cQtCG3/Hh4VlIXgYDbF3mGrvUtngZaM9sVttFWs=",
         "ref": "refs/heads/master",
-        "rev": "07b6b1cb38ef3bc1406f6683e93c94976180b147",
-        "revCount": 10,
+        "rev": "c18ff35dc33d63ed0c2c0410f48afad95595703d",
+        "revCount": 12,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/bendbis-site"
       },
