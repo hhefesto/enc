@@ -251,6 +251,168 @@
         "type": "github"
       }
     },
+    "bend-deck_2": {
+      "inputs": {
+        "bend-frp": [
+          "cata-site",
+          "bend-frp"
+        ],
+        "nixpkgs": [
+          "cata-site",
+          "bend-deck",
+          "bend-frp",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796607759,
+        "narHash": "sha256-zN1PNi2zBSZfc7koyNrVEDSgqVNSQwTcg9qUy3KlmJs=",
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "rev": "e5f4e66dd402ed04ad03995fd0cb5c13f5b08819",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "type": "github"
+      }
+    },
+    "bend-deck_3": {
+      "inputs": {
+        "bend-frp": [
+          "cuda-release-lab",
+          "bend-frp"
+        ],
+        "nixpkgs": [
+          "cuda-release-lab",
+          "bend-deck",
+          "bend-frp",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796607759,
+        "narHash": "sha256-zN1PNi2zBSZfc7koyNrVEDSgqVNSQwTcg9qUy3KlmJs=",
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "rev": "e5f4e66dd402ed04ad03995fd0cb5c13f5b08819",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "type": "github"
+      }
+    },
+    "bend-deck_4": {
+      "inputs": {
+        "bend-frp": [
+          "directo-devops-site",
+          "bend-frp"
+        ],
+        "nixpkgs": [
+          "directo-devops-site",
+          "bend-deck",
+          "bend-frp",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796607759,
+        "narHash": "sha256-zN1PNi2zBSZfc7koyNrVEDSgqVNSQwTcg9qUy3KlmJs=",
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "rev": "e5f4e66dd402ed04ad03995fd0cb5c13f5b08819",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "type": "github"
+      }
+    },
+    "bend-deck_5": {
+      "inputs": {
+        "bend-frp": [
+          "telomare-laws-site",
+          "bend-frp"
+        ],
+        "nixpkgs": [
+          "telomare-laws-site",
+          "bend-deck",
+          "bend-frp",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796607759,
+        "narHash": "sha256-zN1PNi2zBSZfc7koyNrVEDSgqVNSQwTcg9qUy3KlmJs=",
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "rev": "e5f4e66dd402ed04ad03995fd0cb5c13f5b08819",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "type": "github"
+      }
+    },
+    "bend-deck_6": {
+      "inputs": {
+        "bend-frp": [
+          "telomare-site",
+          "bend-frp"
+        ],
+        "nixpkgs": [
+          "telomare-site",
+          "bend-deck",
+          "bend-frp",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796607759,
+        "narHash": "sha256-zN1PNi2zBSZfc7koyNrVEDSgqVNSQwTcg9qUy3KlmJs=",
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "rev": "e5f4e66dd402ed04ad03995fd0cb5c13f5b08819",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "type": "github"
+      }
+    },
+    "bend-deck_7": {
+      "inputs": {
+        "bend-frp": [
+          "xpsoasis-devops-site",
+          "bend-frp"
+        ],
+        "nixpkgs": [
+          "xpsoasis-devops-site",
+          "bend-deck",
+          "bend-frp",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796607759,
+        "narHash": "sha256-zN1PNi2zBSZfc7koyNrVEDSgqVNSQwTcg9qUy3KlmJs=",
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "rev": "e5f4e66dd402ed04ad03995fd0cb5c13f5b08819",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-deck",
+        "type": "github"
+      }
+    },
     "bend-entropy": {
       "inputs": {
         "bend-frp": [
@@ -1420,6 +1582,7 @@
     },
     "cata-site": {
       "inputs": {
+        "bend-deck": "bend-deck_2",
         "bend-frp": "bend-frp_2",
         "nixpkgs": [
           "cata-site",
@@ -1428,11 +1591,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795897719,
-        "narHash": "sha256-9cl6JP87mOaUnZrmAkc5kqv0H/Dm/WOc+X42n1bDUao=",
+        "lastModified": 1796607910,
+        "narHash": "sha256-0IdDWquEJpm8yhOQStOeO0xoguVkz418GrP7YdP61Qg=",
         "ref": "refs/heads/master",
-        "rev": "e4ef4cd5f892daee95a5ba9dae122e14481337a8",
-        "revCount": 6,
+        "rev": "3b6e68071432fe72ac2f00314d6c6c608c3a92be",
+        "revCount": 7,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/cata-site"
       },
@@ -1501,15 +1664,16 @@
     },
     "cuda-release-lab": {
       "inputs": {
+        "bend-deck": "bend-deck_3",
         "bend-frp": "bend-frp_3",
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1796488463,
-        "narHash": "sha256-7HOHjzfPaVVzh9EvgjdQGZMoGDk/3GDaQ7SCej8aW8k=",
+        "lastModified": 1796607941,
+        "narHash": "sha256-tJ5EpE5HOsKYm+qvXn8BPDkw3Qgp4uJTTsdgWHD95UI=",
         "owner": "hhefesto",
         "repo": "cuda-release-lab",
-        "rev": "dd5f9e5a4edfb543b98838dacf7430c5a0e66ad0",
+        "rev": "e67937498aee0bbfdc395f73904be6b2beddb989",
         "type": "github"
       },
       "original": {
@@ -1726,6 +1890,7 @@
     },
     "directo-devops-site": {
       "inputs": {
+        "bend-deck": "bend-deck_4",
         "bend-frp": "bend-frp_5",
         "nixpkgs": [
           "directo-devops-site",
@@ -1735,11 +1900,11 @@
       },
       "locked": {
         "dir": "devops-site",
-        "lastModified": 1796420480,
-        "narHash": "sha256-gQE3zNxdx8ydmnUR6DJbkeYElESMWF9z2wHuMQ2SNtc=",
+        "lastModified": 1796607920,
+        "narHash": "sha256-QLnfMGFB/lgJbWqu2o+8cEjvzPnNMPuw+IJaWPNCW3w=",
         "ref": "refs/heads/master",
-        "rev": "94807b74137b49333a8d5b381c3d82ba4bca1548",
-        "revCount": 68,
+        "rev": "b6a34b7c85d28d4531334ea319949cb9e107af53",
+        "revCount": 69,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/directo"
       },
@@ -3389,6 +3554,7 @@
     },
     "telomare-laws-site": {
       "inputs": {
+        "bend-deck": "bend-deck_5",
         "bend-frp": "bend-frp_10",
         "nixpkgs": [
           "telomare-laws-site",
@@ -3397,11 +3563,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796444545,
-        "narHash": "sha256-UXo0tuPA+1CP5ASNqGLdvIhosFujL8pPfB7KKMEVmF4=",
+        "lastModified": 1796607917,
+        "narHash": "sha256-JkaKLLKVdzTUAfCIRe9535b8VK4pEzPTtcNVuq5acww=",
         "ref": "refs/heads/master",
-        "rev": "fed93c4c1984d55152b09db58b88d6bec160dc9b",
-        "revCount": 7,
+        "rev": "9b80c975ad778ff6e156eb0519c4c638e4877a10",
+        "revCount": 8,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/telomare-laws-site"
       },
@@ -3412,6 +3578,7 @@
     },
     "telomare-site": {
       "inputs": {
+        "bend-deck": "bend-deck_6",
         "bend-frp": "bend-frp_11",
         "nixpkgs": [
           "telomare-site",
@@ -3420,11 +3587,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796214975,
-        "narHash": "sha256-6ij2v6vrMFi9hfRLsZXU4i86JaQk50Do1dPL29NKI3k=",
+        "lastModified": 1796607913,
+        "narHash": "sha256-RoxZaE6AV/594jyo+K3cDb3QmFNtmdiT989ONpu2bmI=",
         "ref": "refs/heads/master",
-        "rev": "7f5d54851662ac04fdbcea77e20df04aea0c60ef",
-        "revCount": 8,
+        "rev": "0966af093a36d92f1d338794868fe375dc07dbe3",
+        "revCount": 9,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/telomare-site"
       },
@@ -3597,6 +3764,7 @@
     },
     "xpsoasis-devops-site": {
       "inputs": {
+        "bend-deck": "bend-deck_7",
         "bend-frp": "bend-frp_12",
         "nixpkgs": [
           "xpsoasis-devops-site",
@@ -3605,11 +3773,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795897719,
-        "narHash": "sha256-xvSJVjF09JPlBeYLZZTHI1JYhxIrPaWp49M2tnwd+uA=",
+        "lastModified": 1796607923,
+        "narHash": "sha256-dvqGdUdUmYATqNl8VMyX50u3OFEBsUWHahVBXgobYkI=",
         "ref": "refs/heads/master",
-        "rev": "63dea729fd3035e9ffa73ca435c46ccffa892db5",
-        "revCount": 4,
+        "rev": "e084b11a184fcfc6b3386da848d4b38380e6fd2e",
+        "revCount": 5,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/xpsoasis-devops-site"
       },
