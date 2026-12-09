@@ -22,6 +22,19 @@ let
           preferred_ip_protocol = "ip4";
         };
       };
+      # docxty's backend answers GET /api/me with 401 when no session is
+      # sent, and listens only once it has reached the database and
+      # brought the schema up to date (expedientes-roll's own health check)
+      http_401 = {
+        prober = "http";
+        timeout = "5s";
+        http = {
+          valid_http_versions = [ "HTTP/1.1" "HTTP/2.0" ];
+          valid_status_codes = [ 401 ];
+          method = "GET";
+          preferred_ip_protocol = "ip4";
+        };
+      };
     };
   });
 
@@ -110,6 +123,29 @@ let
             };
           }
           {
+            # docxty's API through nginx (and Cloudflare): the backend
+            # answers, whichever instance
+            alert = "DocxtyApiDown";
+            expr = ''probe_success{service="docxty-api"} == 0'';
+            "for" = "2m";
+            labels = { severity = "critical"; service = "docxty"; };
+            annotations = {
+              summary = "docxty.net's API does not answer (no backend instance answers through nginx)";
+            };
+          }
+          {
+            # one of docxty's two instances (expedientes-backend on 3000,
+            # expedientes-backend-b on 3010) does not answer: the site is up
+            # on the other, but the next deploy would take it down
+            alert = "DocxtyInstanceDown";
+            expr = ''probe_success{service="docxty-instance"} == 0'';
+            "for" = "5m";
+            labels = { severity = "warning"; service = "docxty"; };
+            annotations = {
+              summary = "A docxty backend instance is down (redundancy degraded)";
+            };
+          }
+          {
             alert = "XtySiteDown";
             expr = ''probe_success{service=~"docxty|xpsoasis|wedding|refl|mugen|static-sites"} == 0'';
             "for" = "3m";
@@ -182,6 +218,34 @@ let
           }
         ];
       }
+      # docxty's nightly restic backup to the Hetzner Storage Box: each
+      # success stamps the node exporter's textfile directory (below); a
+      # failure is XtySystemdUnitFailed already, a timer that stops firing
+      # is this. RPO 24 h.
+      {
+        name = "docxty-backups";
+        interval = "5m";
+        rules = [
+          {
+            alert = "DocxtyBackupStale";
+            expr = ''(time() - docxty_backup_success_seconds) > 26 * 3600'';
+            "for" = "15m";
+            labels = { severity = "critical"; service = "docxty"; };
+            annotations = {
+              summary = "docxty's restic backup to the Storage Box has not succeeded for 26 hours";
+            };
+          }
+          {
+            alert = "DocxtyBackupStampMissing";
+            expr = ''absent(docxty_backup_success_seconds)'';
+            "for" = "27h";
+            labels = { severity = "critical"; service = "docxty"; };
+            annotations = {
+              summary = "docxty's restic backup has not stamped a success since this alert was set up";
+            };
+          }
+        ];
+      }
       # directo's two backup copies (directo's ops/backup): olimpo's
       # directo-backup stamps xty after each success, over ssh, into the
       # node exporter's textfile directory.  RPO 24 h for the primary; the
@@ -225,6 +289,16 @@ let
 in
 {
   systemd.tmpfiles.rules = [ "d /var/lib/prometheus-node-exporter-text 0755 root root -" ];
+
+  # docxty's backup stamps its success for DocxtyBackupStale (written to a
+  # temporary file and renamed, so the exporter never reads half a file)
+  systemd.services.expedientes-backup.serviceConfig.ExecStartPost = [
+    "${pkgs.writeShellScript "docxty-backup-stamp" ''
+      f=/var/lib/prometheus-node-exporter-text/docxty_backup.prom
+      printf '# TYPE docxty_backup_success_seconds gauge\ndocxty_backup_success_seconds %s\n' "$(${pkgs.coreutils}/bin/date +%s)" > "$f.tmp"
+      ${pkgs.coreutils}/bin/mv "$f.tmp" "$f"
+    ''}"
+  ];
 
   age.secrets.prometheus-htpasswd = {
     file = ./secrets/prometheus-htpasswd.age;
@@ -359,6 +433,40 @@ in
               "https://encaje.hhefesto.dev/"
             ];
             labels = { service = "static-sites"; };
+          }
+        ];
+        relabel_configs = [
+          {
+            source_labels = [ "__address__" ];
+            target_label = "__param_target";
+          }
+          {
+            source_labels = [ "__param_target" ];
+            target_label = "instance";
+          }
+          {
+            target_label = "__address__";
+            replacement = "127.0.0.1:9115";
+          }
+        ];
+      }
+      {
+        # docxty's backend: each instance on loopback, and the API through
+        # nginx and Cloudflare; GET /api/me with no session answers 401
+        job_name = "blackbox-docxty-api";
+        metrics_path = "/probe";
+        params = { module = [ "http_401" ]; };
+        static_configs = [
+          {
+            targets = [
+              "http://127.0.0.1:3000/api/me"
+              "http://127.0.0.1:3010/api/me"
+            ];
+            labels = { service = "docxty-instance"; };
+          }
+          {
+            targets = [ "https://docxty.net/api/me" ];
+            labels = { service = "docxty-api"; };
           }
         ];
         relabel_configs = [
