@@ -204,7 +204,13 @@
             enable = true;
             mode = "production";
             serverName = "docxty.net";
-            ports = { nginx = 80; backend = 3000; };
+            # Two Bend instances behind nginx (3010 free on xty): a deploy
+            # restarts them one at a time, each only while the other
+            # answers (expedientes-roll, docxty's server/Roll.bend; its laws
+            # in server/DEPLOY.bend), as directo's below. The user, 12-09:
+            # "In directo we have a way to do an upgrade with almost no
+            # downtime (the two backend instances). Let's implement this".
+            ports = { nginx = 80; backend = 3000; backendB = 3010; };
             startingBackup.dump = "/var/lib/expedientes-bootstrap/expedientes.dump";
           };
 
