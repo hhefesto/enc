@@ -475,6 +475,17 @@
             locations."/".extraConfig = "expires 5m;";
             locations."= /".extraConfig = "expires -1;";
             locations."= /index.html".extraConfig = "expires -1;";
+            # A slide's own address, /N (bend-deck 651e9c7; the user, 12-09:
+            # "/ being the #all view and a single slide to be an api
+            # endpoint"): the deck's page, whose script shows slide N alone.
+            # Only bare numbers: the page's scripts are relative
+            # (./chunk-*.js), so /N/ would ask for /N/chunk-*.js; it is sent
+            # to /N.
+            locations."~ ^/[1-9][0-9]*$".extraConfig = ''
+              try_files /index.html =404;
+              expires -1;
+            '';
+            locations."~ ^/([1-9][0-9]*)/$".return = "301 /$1";
           };
 
           # xpsoasis's infrastructure deck (xpsoasis-devops.hhefesto.dev,

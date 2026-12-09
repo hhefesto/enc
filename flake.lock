@@ -420,11 +420,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796607759,
-        "narHash": "sha256-zN1PNi2zBSZfc7koyNrVEDSgqVNSQwTcg9qUy3KlmJs=",
+        "lastModified": 1796855457,
+        "narHash": "sha256-Nnzdnh7Czy9J/hLxCc0hWdn0f3Ad2eNvjmM/M6HrS2I=",
         "owner": "hhefesto",
         "repo": "bend-deck",
-        "rev": "e5f4e66dd402ed04ad03995fd0cb5c13f5b08819",
+        "rev": "651e9c7f5875288deb0d7284f04b2d8800fb1d98",
         "type": "github"
       },
       "original": {
@@ -4056,11 +4056,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796723902,
-        "narHash": "sha256-1HcotwSvqANyWIm+pO++kEv05L/sKNcyzvH2WELcQ1s=",
+        "lastModified": 1796855566,
+        "narHash": "sha256-Dez2JNohMlZjeb9P6sI42jMwqilyqYeFRmeT1hOO648=",
         "ref": "refs/heads/master",
-        "rev": "75967810acaec065938fed253ff53d231d592efb",
-        "revCount": 13,
+        "rev": "b324b847bced60900813dcbd823716620fa043ac",
+        "revCount": 15,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/telomare-laws-site"
       },
