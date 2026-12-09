@@ -842,11 +842,14 @@
               jq -e '.[-1].paths | any(endswith("expedientes.dump"))' <<< "$snapshot_json" >/dev/null \
                 || fail "latest snapshot does not contain expedientes.dump"
               # Patient HTML lives in the DB (patients.body_html) since the
-              # docxty migration; the legacy html dir is only in older
-              # snapshots (e.g. 53235259, 2026-07-04), so its absence here
-              # is expected — warn, don't fail.
-              jq -e '.[-1].paths | any(. == "/var/lib/expedientes/html")' <<< "$snapshot_json" >/dev/null \
-                || echo "note: snapshot has no /var/lib/expedientes/html (expected: patient HTML lives in the DB)"
+              # docxty migration. The legacy html dir was deleted from xty on
+              # 2026-12-09, after each of its 1586 files was checked equal to
+              # its patient's body_html (docxty deea796, README); it is only in
+              # older snapshots (e.g. 53235259, 2026-07-04), so a snapshot
+              # that has it is the odd one now.
+              if jq -e '.[-1].paths | any(. == "/var/lib/expedientes/html")' <<< "$snapshot_json" >/dev/null; then
+                echo "note: the latest snapshot has /var/lib/expedientes/html, deleted 2026-12-09 (patient HTML lives in the DB)"
+              fi
               jq -r '.[-1] | "id=\(.short_id) time=\(.time) paths=\(.paths | join(","))"' <<< "$snapshot_json"
               echo "snapshot age: $(( age_seconds / 3600 )) h"
 
