@@ -681,8 +681,11 @@
             ++ lib.optionals (!(hasUnit "postgresql-setup.service" xtyCfg.systemd.services.xpsoasis-backend.requires)) [
               "xpsoasis-backend must require postgresql-setup.service"
             ]
-            ++ lib.optionals ((xtyCfg.systemd.services.expedientes-seed.unitConfig.ConditionPathExists or "") != "!/var/lib/expedientes/.seeded") [
-              "expedientes-seed must stay guarded by /var/lib/expedientes/.seeded"
+            # xty has no seed unit: the bootstrap dump it restored from holds
+            # the records in the clear (docxty's DESIGN-SECURITY.md, phase 4),
+            # and a seed unit whose guard went missing would drop the database
+            ++ lib.optionals (xtyCfg.systemd.services ? expedientes-seed) [
+              "expedientes-seed must not exist on xty: no startingBackup (it would restore the clear bootstrap dump)"
             ]
             ++ lib.optionals (!(hasXtyVhost "docxty.net")) [
               "nginx must define docxty.net vhost"
