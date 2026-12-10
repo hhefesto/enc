@@ -234,7 +234,13 @@
             # "In directo we have a way to do an upgrade with almost no
             # downtime (the two backend instances). Let's implement this".
             ports = { nginx = 80; backend = 3000; backendB = 3010; };
-            startingBackup.dump = "/var/lib/expedientes-bootstrap/expedientes.dump";
+            # No startingBackup: xty's database was seeded long ago
+            # (/var/lib/expedientes/.seeded), and with end-to-end
+            # encryption (docxty's DESIGN-SECURITY.md, phase 4) the
+            # bootstrap dump, which holds the records in the clear, is to be
+            # removed; while the configuration named it, a missing .seeded
+            # would have dropped the database and restored from it. Without
+            # it there is no expedientes-seed unit at all.
           };
 
           services.wedding.profile = {
