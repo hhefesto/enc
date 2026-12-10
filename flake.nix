@@ -246,6 +246,11 @@
             # would have dropped the database and restored from it. Without
             # it there is no expedientes-seed unit at all.
           };
+          # docxty's end-to-end encryption, deploy 1 (its DESIGN-SECURITY.md,
+          # phase 4, step 2): enrolling in the blind store open, so the
+          # doctor's device can make the account and migrate the plain
+          # records; deploy 2 turns it off once the migration is verified
+          services.expedientes.backend.e2eEnroll = true;
 
           services.wedding.profile = {
             enable = true;
