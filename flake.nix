@@ -856,7 +856,9 @@
 
               host="''${DOCXTY_BACKUP_HOST:-root@62.238.6.4}"
               max_age_seconds=$(( 26 * 3600 ))
-              ssh_opts=(-o BatchMode=yes -o ConnectTimeout=10)
+              # one ssh connection shared by every call (a new one costs
+              # ~2.6 s to xty); deploy-xty opens it before its gates
+              ssh_opts=(-o BatchMode=yes -o ConnectTimeout=10 -o ControlMaster=auto -o "ControlPath=''${XDG_RUNTIME_DIR:-/tmp}/ssh-xty-%C" -o ControlPersist=120)
 
               remote() {
                 # shellcheck disable=SC2029
@@ -983,7 +985,9 @@
 
               host="''${PRE_DEPLOY_XTY_HOST:-root@62.238.6.4}"
               desired_major="${xtyPostgresMajor}"
-              ssh_opts=(-o BatchMode=yes -o ConnectTimeout=10)
+              # one ssh connection shared by every call (a new one costs
+              # ~2.6 s to xty); deploy-xty opens it before its gates
+              ssh_opts=(-o BatchMode=yes -o ConnectTimeout=10 -o ControlMaster=auto -o "ControlPath=''${XDG_RUNTIME_DIR:-/tmp}/ssh-xty-%C" -o ControlPersist=120)
 
               remote() {
                 # shellcheck disable=SC2029
@@ -1039,29 +1043,61 @@
           deployXty = pkgs.writeShellApplication {
             name = "deploy-xty";
             runtimeInputs = [
+              pkgs.coreutils
+              pkgs.openssh
               pkgs.nix
               deploy-rs.packages.${system}.deploy-rs
             ];
             text = ''
               set -euo pipefail
 
-              echo "==> Checking docxty (expedientes) backups"
-              ${checkDocxtyBackups}/bin/check-docxty-backups
+              # The gates (the backups, the pure and live checks, the flake's
+              # checks) and the closure's build are independent, so they run
+              # at once (one after another they took ~4 min of the deploy's
+              # ~5); xty is deployed only when every one has passed.
+              # One ssh connection to xty is shared by the gates' ~25 calls.
+              dir="$(mktemp -d)"
+              trap 'rm -rf "$dir"' EXIT
+              ssh -fN -o BatchMode=yes -o ConnectTimeout=10 -o ControlMaster=auto \
+                -o "ControlPath=''${XDG_RUNTIME_DIR:-/tmp}/ssh-xty-%C" -o ControlPersist=120 \
+                root@62.238.6.4 < /dev/null > /dev/null 2>&1 || true
 
-              echo "==> Checking directo backups"
-              ${checkDirectoBackups}/bin/check-directo-backups
+              gate() {
+                local name="$1"; shift
+                if "$@" > "$dir/$name.log" 2>&1; then echo 0; else echo "$?"; fi > "$dir/$name.rc"
+              }
+              names=(docxty-backups directo-backups pure-check live-check closure flake-check)
+              start=$SECONDS
+              echo "==> In parallel: ''${names[*]}"
+              gate docxty-backups ${checkDocxtyBackups}/bin/check-docxty-backups &
+              gate directo-backups ${checkDirectoBackups}/bin/check-directo-backups &
+              gate pure-check nix build .#checks.x86_64-linux.pre-deploy-xty -L &
+              gate live-check ${preDeployXtyLive}/bin/pre-deploy-xty-live &
+              gate closure nix build --no-link .#nixosConfigurations.xty.config.system.build.toplevel -L &
+              # deploy-rs's own check (nix flake check), run here with the
+              # others; so deploy below skips it
+              gate flake-check nix flake check -L &
+              wait
 
-              echo "==> Running pure xty predeploy check"
-              nix build .#checks.x86_64-linux.pre-deploy-xty -L
-
-              echo "==> Running live xty predeploy check"
-              ${preDeployXtyLive}/bin/pre-deploy-xty-live
-
-              echo "==> Building xty system closure"
-              nix build .#nixosConfigurations.xty.config.system.build.toplevel -L
+              failed=()
+              for name in "''${names[@]}"; do
+                rc="$(cat "$dir/$name.rc")"
+                echo "==> $name (exit $rc)"
+                cat "$dir/$name.log"
+                [ "$rc" = 0 ] || failed+=("$name")
+              done
+              echo "==> gates done in $(( SECONDS - start )) s"
+              if [ "''${#failed[@]}" -gt 0 ]; then
+                echo "deploy-xty: FAILED: ''${failed[*]}; nothing deployed" >&2
+                exit 1
+              fi
+              if [ "''${DEPLOY_XTY_CHECK_ONLY:-0}" = "1" ]; then
+                echo "deploy-xty: every gate passed; not deployed (DEPLOY_XTY_CHECK_ONLY=1)"
+                exit 0
+              fi
 
               echo "==> Deploying xty"
-              deploy .#xty
+              deploy --skip-checks .#xty
             '';
           };
 
