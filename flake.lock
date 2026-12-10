@@ -2994,11 +2994,11 @@
         "nixpkgs": "nixpkgs_23"
       },
       "locked": {
-        "lastModified": 1796884528,
-        "narHash": "sha256-vtepne/fpjq5j/b52POTbQB1HsP3vvRDVzhlUbid+NE=",
+        "lastModified": 1796909307,
+        "narHash": "sha256-iS8HmkO/2mpekrQS/P2iZhBUKiev9B1gVREVBdgqJpQ=",
         "ref": "live",
-        "rev": "711cd6e38dd2fb9e55aaf508ef2fd6819778271a",
-        "revCount": 59,
+        "rev": "3c5a3214e3f9b00561a08280ea02f7f01d79a939",
+        "revCount": 60,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/mugen-app"
       },
