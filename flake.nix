@@ -27,8 +27,10 @@
     mugen.url = "github:hhefesto/mugen";
     # mugen's chat in a browser, and mugen's page (mugen.hhefesto.dev): the
     # backend runs beside mugen on olimpo, xty serves the site and passes
-    # /api/ through olimpo's reverse tunnel.
-    mugen-web.url = "git+ssh://git@github.com/hhefesto/mugen-app";
+    # /api/ through olimpo's reverse tunnel. Its live branch: master's fixes
+    # without master's reply kind "mugen" (32ddb14), which the running mugen
+    # does not write yet (it writes "unii"); back to master once it does.
+    mugen-web.url = "git+ssh://git@github.com/hhefesto/mugen-app?ref=live";
     # El cubo de Leo (elcubodeleo.hhefesto.dev; El cubo de Edgar, at
     # elcubodeedgar, until 12-04): the page, its solver compiled to
     # JavaScript for the visitor's own device, and its tables, all static
