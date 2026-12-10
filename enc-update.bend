@@ -21,6 +21,8 @@ import Base
 #   enc-update run         the builder's cycle (olimpo, from its timer)
 #   enc-update run --now   the same, even if not idle or already done today
 #   enc-update status      what the last cycle did
+#   enc-update catch-up [DIR]  DIR's lock (~/src/enc) moved up to what this
+#                          machine runs, and committed (`nix run ~/src/enc#catch-up`)
 #
 # The cycle, on the builder (olimpo), as root:
 #   1. Only when olimpo is idle, and not already done in the last
@@ -37,10 +39,15 @@ import Base
 #      break: the machine switches back to the system it had, and no further
 #      machine is updated with that lock. xty's own gates run first (its
 #      backups, its live checks: deploy-xty's).
-#   5. Every machine updated and well: the lock is committed in the clone,
-#      and handed on as the config says (push none: only as the branch
-#      enc-update of ~/src/enc; branch: the branch enc-update on GitHub;
-#      master: GitHub's master, as a fast-forward).
+#   5. As soon as a machine runs the lock and is well (or every machine, if
+#      none switched): the lock is committed in the clone, and handed on as
+#      the config says (push none: only as the branch enc-update of
+#      ~/src/enc; branch: the branch enc-update on GitHub; master: GitHub's
+#      master, as a fast-forward, and then ~/src/enc's master, fast-forwarded
+#      when nothing of the user's is in the way). So enc says what runs: a
+#      `ns` from ~/src/enc keeps the update. A later machine that was not
+#      idle gets that lock in a later cycle, as enc's own lock; one it breaks
+#      is switched back and keeps its old system.
 
 # Text --------------------------------------------------------------------------
 
@@ -892,8 +899,9 @@ def newer.exit(why: List<&2, String>) -> IO(Unit):
         IO.print("enc-update: switch REFUSED: " ++ w)
         IO.print("  The running system came from a newer lock: enc-update's (its clone")
         IO.print("  /var/lib/enc-update/u/enc, or the branch enc-update of ~/src/enc).")
-        IO.print("  Update ~/src/enc's lock first (nix flake update), or, to go back on")
-        IO.print("  purpose (every pre-switch check skipped):")
+        IO.print("  Catch ~/src/enc up with it first, then switch again:")
+        IO.print("    nix run ~/src/enc#catch-up")
+        IO.print("  or, to go back on purpose (every pre-switch check skipped):")
         IO.print("    NIXOS_NO_CHECK=1 nixos-rebuild switch --sudo --flake ~/src/enc")
         IO.exit(1)
 
@@ -1172,13 +1180,14 @@ def done(w: Went) -> Bool:
 
 # Summing up ---------------------------------------------------------------------------------------
 
+# handed: the lock was handed on during the targets' turns (a machine runs it)
 type Sum is Data:
-  Sum{all_done: Bool, broken: Bool, text: String}
+  Sum{all_done: Bool, broken: Bool, handed: Bool, text: String}
 
 def sum.put(+n: String, +w: Went, s: Sum) -> Sum:
   match s:
-    case Sum{a, b, t}:
-      Sum{Bool.and(done(w), a), Bool.or(Bool.not(fine(w)), b), n ++ ": " ++ went.show(w) ++ "\n" ++ t}
+    case Sum{a, b, h, t}:
+      Sum{Bool.and(done(w), a), Bool.or(Bool.not(fine(w)), b), h, n ++ ": " ++ went.show(w) ++ "\n" ++ t}
 
 # one target's turn: its update, if no earlier target's update broke
 def target.step(on: Bool, +c: List<&2, String>, +t: Target, +res: String) -> IO(Went):
@@ -1192,17 +1201,6 @@ def target.step(on: Bool, +c: List<&2, String>, +t: Target, +res: String) -> IO(
         return w
     case False{}:
       IO.pure(Went, WSkip{"not updated: an earlier machine's update broke"})
-
-# the targets in order; once one's update breaks, the rest are not touched
-def targets.go(+c: List<&2, String>, ts: List<&2, Target>, +res: String, +on: Bool) -> IO(Sum):
-  match ts:
-    case Nil{}:
-      IO.pure(Sum, Sum{True{}, False{}, ""})
-    case +t <> r:
-      do IO<Sum>:
-        +w : Went <- target.step(on, c, t, res)
-        s : Sum <- targets.go(c, r, res, Bool.and(on, fine(w)))
-        return sum.put(tname(t), w, s)
 
 # The lock --------------------------------------------------------------------------------------------
 
@@ -1292,12 +1290,37 @@ def now.s() -> IO(Nat):
     +n : Ran <- run.out("date", ["+%s"], 5000)
     return num(out.of(n))
 
+def local.ff.on(on: Bool, +c: List<&2, String>, +d: String) -> IO(Unit):
+  match on:
+    case False{}:
+      logline("~/src/enc is not on its master: left (the commit is its branch enc-update)")
+    case True{}:
+      do IO<Unit>:
+        +f : Ran <- as.user(c, "git", ["-C", d, "fetch", "-q", "origin"], 300000)
+        +m : Ran <- as.user(c, "git", ["-C", d, "merge", "--ff-only", "-q", "origin/" ++ conf.get(c, "branch", "master")], 120000)
+        logline(Bool.pick(String, Bool.and(ok.of(f), ok.of(m)), "~/src/enc's master fast-forwarded to it", "~/src/enc's master left (its own commits or changes are in the way): " ++ ends(tail.of(m), 300n)))
+
+# ~/src/enc's master kept up with GitHub's once the lock is pushed there (the
+# user, 2026-12-09: "the repo would be kept up to date"): a fast-forward
+# only, when the checkout is on master; anything of the user's own in the
+# way (a commit, a changed flake.lock) leaves it as it is
+def local.ff(pushed: Bool, +c: List<&2, String>) -> IO(Unit):
+  match pushed:
+    case False{}:
+      IO.pure(Unit, Unit{})
+    case True{}:
+      do IO<Unit>:
+        +d : String = "/home/" ++ conf.get(c, "user", "hhefesto") ++ "/src/enc"
+        +b : Ran <- as.user(c, "git", ["-C", d, "symbolic-ref", "-q", "--short", "HEAD"], 30000)
+        local.ff.on(String.eq(out.of(b), conf.get(c, "branch", "master")), c, d)
+
 def hand.push(+c: List<&2, String>, push: String) -> IO(Unit):
   match push:
     case "master":
       do IO<Unit>:
         +r : Ran <- as.user(c, "git", ["-C", clone(), "push", "-q", "origin", "HEAD:refs/heads/" ++ conf.get(c, "branch", "master")], 300000)
         logline(Bool.pick(String, ok.of(r), "pushed to GitHub's master", "push to master FAILED (master moved?): " ++ tail.of(r)))
+        local.ff(ok.of(r), c)
     case "branch":
       do IO<Unit>:
         +r : Ran <- as.user(c, "git", ["-C", clone(), "push", "-q", "-f", "origin", "HEAD:refs/heads/enc-update"], 300000)
@@ -1305,38 +1328,79 @@ def hand.push(+c: List<&2, String>, push: String) -> IO(Unit):
     case _:
       logline("not pushed (push none)")
 
-# the lock handed on: committed in the clone, then as `push` says
-def hand.on(+c: List<&2, String>) -> IO(Unit):
+def hand.commit(+c: List<&2, String>, +who: String) -> IO(Unit):
   do IO<Unit>:
     +d : Ran <- run.out("date", ["+%F"], 5000)
-    +a : Ran <- as.user(c, "git", ["-C", clone(), "commit", "-q", "-m", "flake.lock: enc-update " ++ out.of(d) ++ ", every machine updated and its checks well", "flake.lock"], 60000)
+    +a : Ran <- as.user(c, "git", ["-C", clone(), "commit", "-q", "-m", "flake.lock: enc-update " ++ out.of(d) ++ ", " ++ who, "flake.lock"], 60000)
     +u : String = conf.get(c, "user", "hhefesto")
     +push : String = conf.get(c, "push", "none")
     +l : Ran <- as.user(c, "git", ["-C", "/home/" ++ u ++ "/src/enc", "fetch", "-q", clone(), "+HEAD:refs/heads/enc-update"], 120000)
     logline("the lock commit: branch enc-update of ~/src/enc " ++ Bool.pick(String, ok.of(l), "(fetched)", "(fetch FAILED: " ++ tail.of(l) ++ ")"))
     hand.push(c, push)
 
-def finish.go(all: Bool, broken: Bool, +c: List<&2, String>, +h: String, +t: String) -> IO(Unit):
+def hand.on.go(same: Bool, +c: List<&2, String>, +who: String) -> IO(Unit):
+  match same:
+    case True{}:
+      logline("the lock is enc's own already: nothing to hand on")
+    case False{}:
+      hand.commit(c, who)
+
+# the lock handed on: committed in the clone, then as `push` says; a lock
+# that is the clone's HEAD's already (master's: a machine was behind it)
+# is not handed on again
+def hand.on(+c: List<&2, String>, +who: String) -> IO(Unit):
+  do IO<Unit>:
+    +q : Ran <- as.user(c, "git", ["-C", clone(), "diff", "--quiet", "HEAD", "--", "flake.lock"], 60000)
+    hand.on.go(ok.of(q), c, who)
+
+# the lock handed on as soon as a machine runs it and is well (the user,
+# 2026-12-09: "it would be better that the automatic updater also commits
+# and push enc and the repo would be kept up to date"): till then a `ns`
+# from ~/src/enc went back to the older nixpkgs, and the guard refused it
+def hand.when(go: Bool, +c: List<&2, String>, +n: String) -> IO(Bool):
+  match go:
+    case True{}:
+      do IO<Bool>:
+        hand.on(c, n ++ " runs it, its checks well")
+        return True{}
+    case False{}:
+      IO.pure(Bool, False{})
+
+# the targets in order; once one's update breaks, the rest are not touched
+def targets.go(+c: List<&2, String>, ts: List<&2, Target>, +res: String, +on: Bool, +handed: Bool) -> IO(Sum):
+  match ts:
+    case Nil{}:
+      IO.pure(Sum, Sum{True{}, False{}, handed, ""})
+    case +t <> r:
+      do IO<Sum>:
+        +w : Went <- target.step(on, c, t, res)
+        +h : Bool <- hand.when(Bool.and(done(w), Bool.not(handed)), c, tname(t))
+        s : Sum <- targets.go(c, r, res, Bool.and(on, fine(w)), Bool.or(handed, h))
+        return sum.put(tname(t), w, s)
+
+def finish.go(all: Bool, broken: Bool, handed: Bool, +c: List<&2, String>, +h: String, +t: String) -> IO(Unit):
   match all broken:
     case _ True{}:
       do IO<Unit>:
         file.put(state() ++ "/bad-locks", h ++ "\n", "a")
         logline("this lock broke a machine; it is not tried again (" ++ state() ++ "/bad-locks)")
+        logline(Bool.pick(String, handed, "it was handed on already (an earlier machine runs it): the machine it broke keeps its old system", "it was not handed on"))
         IO.exit(2)
     case True{} False{}:
       do IO<Unit>:
         n : Nat <- now.s()
         file.put(state() ++ "/last-ok", Nat.show(n) ++ "\n", "w")
-        hand.on(c)
+        x : Bool <- hand.when(Bool.not(handed), c, "every machine")
+        return Unit{}
     case False{} False{}:
       logline("not every machine was idle: the next run goes on")
 
 def finish(+c: List<&2, String>, +h: String, s: Sum) -> IO(Unit):
   match s:
-    case Sum{a, b, +t}:
+    case Sum{a, b, hd, +t}:
       do IO<Unit>:
         file.put(state() ++ "/status", t, "w")
-        finish.go(a, b, c, h, t)
+        finish.go(a, b, hd, c, h, t)
 
 def cycle.built(ok: Bool, +c: List<&2, String>, +h: String, +b: Ran) -> IO(Unit):
   match ok:
@@ -1347,22 +1411,28 @@ def cycle.built(ok: Bool, +c: List<&2, String>, +h: String, +b: Ran) -> IO(Unit)
         IO.exit(2)
     case True{}:
       do IO<Unit>:
-        s : Sum <- targets.go(c, targets.of(conf.all(c, "target")), udir() ++ "/result", True{})
+        s : Sum <- targets.go(c, targets.of(conf.all(c, "target")), udir() ++ "/result", True{}, False{})
         finish(c, h, s)
 
+def cycle.build(+c: List<&2, String>, +h: String) -> IO(Unit):
+  do IO<Unit>:
+    logline("building every machine's system")
+    +b : Ran <- as.user(c, "nix", ["build", "--no-write-lock-file", "--keep-going", "--out-link", udir() ++ "/result", clone() ++ "#packages.x86_64-linux.default", clone() ++ "#checks.x86_64-linux.pre-deploy-xty"], 4294967295)
+    cycle.built(ok.of(b), c, h, b)
+
+# an unchanged lock is enc's own (master's): handed on once a machine ran
+# it, it may still be new to a machine that was not idle then, so every
+# machine not on it yet gets it (one already on it: "already on this system")
 def cycle.lock(changed: Bool, bad: Bool, +c: List<&2, String>, +h: String) -> IO(Unit):
   match changed bad:
-    case False{} _:
-      do IO<Unit>:
-        logline("no input has a newer version that builds nothing forbidden: nothing to do")
-        file.put(state() ++ "/status", "nothing new\n", "w")
-    case True{} True{}:
+    case _ True{}:
       logline("this lock broke a machine before: not tried again")
-    case True{} False{}:
+    case False{} False{}:
       do IO<Unit>:
-        logline("building every machine's system")
-        +b : Ran <- as.user(c, "nix", ["build", "--no-write-lock-file", "--keep-going", "--out-link", udir() ++ "/result", clone() ++ "#packages.x86_64-linux.default", clone() ++ "#checks.x86_64-linux.pre-deploy-xty"], 4294967295)
-        cycle.built(ok.of(b), c, h, b)
+        logline("no input has a newer version that builds nothing forbidden: enc's own lock, to every machine not on it yet")
+        cycle.build(c, h)
+    case True{} False{}:
+      cycle.build(c, h)
 
 # only the inputs the config names (INPUT NAME) are updated: none named, none
 # updated (a bare `nix flake update` would update every input, the user's own
@@ -1422,10 +1492,344 @@ def cmd.status() -> IO(Unit):
     IO.print(s)
     IO.print("last finished update (epoch s): " ++ String.trim(l))
 
+# enc-update catch-up [DIR] ---------------------------------------------------------------------------------
+#
+# DIR's lock (default: ~/src/enc, or . when it is enc) catches up with what
+# this machine runs (the user, 2026-12-09: "How should ~/src/enc catch up
+# with the nixpkgs olimpo already runs? Make a nix flake app that fixes this
+# and catches up": `nix run ~/src/enc#catch-up`). A lock enc-update switched
+# a machine to sits in its clone (/var/lib/enc-update/u/enc) until it is
+# handed on; meanwhile a `ns` from DIR would go back to an older nixpkgs,
+# which the nixpkgs guard refuses. Each input the config names (INPUT NAME)
+# whose revision in the clone is newer than DIR's is set to the clone's
+# (nix flake lock --override-input: its `original` stays), only when the
+# clone's nixpkgs is the one this machine runs. Then DIR's system for this
+# machine must give a nixpkgs the guard lets through, and flake.lock alone
+# is committed in DIR. Nothing is pushed.
+
+# a lock's root inputs, a line each: NAME TYPE LASTMODIFIED REV OWNER REPO URL REF ("-": none)
+def pins.jq() -> String:
+  ".nodes as $n | $n.root.inputs | to_entries[] | select(.value | type == \"string\") | .key as $k | ($n[.value].locked // {}) as $l | [$k, ($l.type // \"-\"), (($l.lastModified // 0) | tostring), ($l.rev // \"-\"), ($l.owner // \"-\"), ($l.repo // \"-\"), ($l.url // \"-\"), ($l.ref // \"-\")] | join(\" \")"
+
+def pins.of(path: String) -> IO(List<&2, String>):
+  do IO<List<&2, String>>:
+    +r : Ran <- run.out("jq", ["-r", pins.jq(), path], 60000)
+    return Bool.pick(List<&2, String>, ok.of(r), lines(out.of(r)), Nil{})
+
+# a pin's word by its place (from 0); "-" past its end
+def pin.at(l: String, i: Nat) -> String:
+  first.or(List.drop(&2, String, words(l), i), "-")
+
+# the pin of the input n ("": the lock has none)
+def pin.find(ls: List<&2, String>, +n: String) -> String:
+  match ls:
+    case Nil{}:
+      ""
+    case +l <> t:
+      Bool.pick(String, String.eq(pin.at(l, 0n), n), l, pin.find(t, n))
+
+def pin.ref.q(+r: String) -> String:
+  Bool.pick(String, String.eq(r, "-"), "", "ref=" ++ r ++ "&")
+
+# a pin's flake reference, at its locked revision ("": a kind it can't name)
+def pin.url.of(ty: String, +l: String) -> String:
+  match ty:
+    case "github":
+      "github:" ++ pin.at(l, 4n) ++ "/" ++ pin.at(l, 5n) ++ "/" ++ pin.at(l, 3n)
+    case "gitlab":
+      "gitlab:" ++ pin.at(l, 4n) ++ "/" ++ pin.at(l, 5n) ++ "/" ++ pin.at(l, 3n)
+    case "tarball":
+      pin.at(l, 6n)
+    case "git":
+      "git+" ++ pin.at(l, 6n) ++ "?" ++ pin.ref.q(pin.at(l, 7n)) ++ "rev=" ++ pin.at(l, 3n)
+    case _:
+      ""
+
+def pin.url(+l: String) -> String:
+  pin.url.of(pin.at(l, 1n), l)
+
+# a < b, for two numbers written out in decimal (epoch seconds: compared as
+# text, not as a Nat, whose proofs would unfold them)
+def dec.lt(+a: String, +b: String) -> Bool:
+  +la = String.length(a)
+  +lb = String.length(b)
+  Bool.pick(Bool, Nat.is_eq(la, lb), String.is_lt(a, b), Nat.is_lt(la, lb))
+
+def short(r: String) -> String:
+  String.take(r, 7n)
+
+# what catch-up does with one input
+type Step is Data:
+  SMove{}
+  SSame{}
+  SAhead{}
+  SNone{}
+
+def step.pick(none: Bool, same: Bool, newer: Bool) -> Step:
+  match none same newer:
+    case True{} _ _:
+      SNone{}
+    case False{} True{} _:
+      SSame{}
+    case False{} False{} True{}:
+      SMove{}
+    case False{} False{} False{}:
+      SAhead{}
+
+# s: the input's pin in the clone (what runs), d: in DIR
+def step.of(+s: String, +d: String) -> Step:
+  +none = Bool.or(Bool.or(String.is_empty(s), String.is_empty(d)), String.is_empty(pin.url(s)))
+  +same = Bool.and(String.eq(pin.at(s, 3n), pin.at(d, 3n)), String.eq(pin.at(s, 6n), pin.at(d, 6n)))
+  step.pick(none, same, dec.lt(pin.at(d, 2n), pin.at(s, 2n)))
+
+def step.args(st: Step, +n: String, +s: String) -> List<&2, String>:
+  match st:
+    case SMove{}:
+      ["--override-input", n, pin.url(s)]
+    case _:
+      Nil{}
+
+# the words `nix flake lock` gets for one input (none: it stays)
+def catch.args(+n: String, +s: String, +d: String) -> List<&2, String>:
+  step.args(step.of(s, d), n, s)
+
+def step.say(st: Step, +n: String, +s: String, +d: String) -> String:
+  match st:
+    case SMove{}:
+      n ++ " " ++ short(pin.at(d, 3n)) ++ " -> " ++ short(pin.at(s, 3n))
+    case SSame{}:
+      n ++ " " ++ short(pin.at(d, 3n)) ++ ": the same"
+    case SAhead{}:
+      n ++ " " ++ short(pin.at(d, 3n)) ++ ": newer than the running one (" ++ short(pin.at(s, 3n)) ++ "), kept"
+    case SNone{}:
+      n ++ ": not in both locks, or of a kind catch-up can't name: left"
+
+def catch.say(+n: String, +s: String, +d: String) -> String:
+  step.say(step.of(s, d), n, s, d)
+
+def catch.args.all(ins: List<&2, String>, +sl: List<&2, String>, +dl: List<&2, String>) -> List<&2, String>:
+  match ins:
+    case Nil{}:
+      Nil{}
+    case +i <> t:
+      List.append(&2, String, catch.args(i, pin.find(sl, i), pin.find(dl, i)), catch.args.all(t, sl, dl))
+
+def catch.says(ins: List<&2, String>, +sl: List<&2, String>, +dl: List<&2, String>) -> List<&2, String>:
+  match ins:
+    case Nil{}:
+      Nil{}
+    case +i <> t:
+      catch.say(i, pin.find(sl, i), pin.find(dl, i)) <> catch.says(t, sl, dl)
+
+def moved.put(st: Step, l: String, r: List<&2, String>) -> List<&2, String>:
+  match st:
+    case SMove{}:
+      l <> r
+    case _:
+      r
+
+def moved.one(+i: String, +s: String, +d: String, r: List<&2, String>) -> List<&2, String>:
+  moved.put(step.of(s, d), catch.say(i, s, d), r)
+
+# what moves, as said (for the commit)
+def catch.moved(ins: List<&2, String>, +sl: List<&2, String>, +dl: List<&2, String>) -> List<&2, String>:
+  match ins:
+    case Nil{}:
+      Nil{}
+    case +i <> t:
+      moved.one(i, pin.find(sl, i), pin.find(dl, i), catch.moved(t, sl, dl))
+
+def maybe.or(m: Maybe<&2, String>, d: String) -> String:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      d
+
+# the revision a NixOS version ends with: "27.05.20261206.f13cc22" "f13cc22"
+def ver.rev(v: String) -> String:
+  maybe.or(List.last(&2, String, String.split(String.trim(v), '.')), "")
+
+# a nixpkgs revision is the one a system of version v runs
+def runs(+rev: String, +v: String) -> Bool:
+  +r = ver.rev(v)
+  Bool.and(Bool.not(String.is_empty(r)), String.starts_with(rev, r))
+
+def is.none(xs: List<&2, String>) -> Bool:
+  Nat.is_eq(len(xs), 0n)
+
+# why catch-up can't go on (none: it can)
+def catch.why(there: Bool, ins: List<&2, String>, dl: List<&2, String>, clean: Bool, +rev: String, +v: String) -> List<&2, String>:
+  why.if(Bool.not(there), "no such directory",
+    why.if(is.none(ins), "the config names no input (INPUT NAME): enc-update updates none here",
+      why.if(is.none(dl), "no flake.lock there, or jq could not read it",
+        why.if(Bool.not(clean), "its flake.lock has changes of its own (or it is no git checkout): commit or drop them first",
+          why.if(Bool.not(runs(rev, v)), "enc-update's clone (nixpkgs " ++ short(rev) ++ ") is not what this machine runs (" ++ String.trim(v) ++ "); a `git pull` may have it", Nil{})))))
+
+law pin_url_github:
+  {pin.url("nixpkgs github 1796541329 f13cc2263db2 NixOS nixpkgs - -") == "github:NixOS/nixpkgs/f13cc2263db2" : String}
+
+def pin_url_github():
+  {==}
+
+law pin_url_git_ref:
+  {pin.url("x git 1 abc - - https://h/r main") == "git+https://h/r?ref=main&rev=abc" : String}
+
+def pin_url_git_ref():
+  {==}
+
+law pin_found:
+  {pin.at(pin.find(["agenix github 1 a o r - -", "nixpkgs github 2 b o r - -"], "nixpkgs"), 3n) == "b" : String}
+
+def pin_found():
+  {==}
+
+law catch_moves_the_newer:
+  {catch.args("nixpkgs", "nixpkgs github 1796541329 f13cc22 NixOS nixpkgs - -", "nixpkgs github 1796087880 c555305 NixOS nixpkgs - -") == ["--override-input", "nixpkgs", "github:NixOS/nixpkgs/f13cc22"] : List<&2, String>}
+
+def catch_moves_the_newer():
+  {==}
+
+law catch_keeps_the_same:
+  {catch.args("nixpkgs", "nixpkgs github 1796541329 f13cc22 NixOS nixpkgs - -", "nixpkgs github 1796541329 f13cc22 NixOS nixpkgs - -") == [] : List<&2, String>}
+
+def catch_keeps_the_same():
+  {==}
+
+law catch_never_goes_back:
+  {catch.args("nixpkgs", "nixpkgs github 1796087880 c555305 NixOS nixpkgs - -", "nixpkgs github 1796541329 f13cc22 NixOS nixpkgs - -") == [] : List<&2, String>}
+
+def catch_never_goes_back():
+  {==}
+
+law catch_leaves_the_missing:
+  {catch.args("nixpkgs", "", "nixpkgs github 1796087880 c555305 NixOS nixpkgs - -") == [] : List<&2, String>}
+
+def catch_leaves_the_missing():
+  {==}
+
+law catch_says_the_move:
+  {catch.moved(["nixpkgs", "agenix"], ["nixpkgs github 1796541329 f13cc2263 NixOS nixpkgs - -", "agenix github 5 aaa ryantm agenix - -"], ["agenix github 5 aaa ryantm agenix - -", "nixpkgs github 1796087880 c5553051 NixOS nixpkgs - -"]) == ["nixpkgs c555305 -> f13cc22"] : List<&2, String>}
+
+def catch_says_the_move():
+  {==}
+
+law running_clone_goes_on:
+  {catch.why(True{}, ["nixpkgs"], ["l"], True{}, "f13cc2263db2", "27.05.20261206.f13cc22\n") == [] : List<&2, String>}
+
+def running_clone_goes_on():
+  {==}
+
+law another_clone_is_refused:
+  {len(catch.why(True{}, ["nixpkgs"], ["l"], True{}, "9166c1c574e3", "27.05.20261206.f13cc22")) == 1n : Nat}
+
+def another_clone_is_refused():
+  {==}
+
+law a_changed_lock_is_refused:
+  {len(catch.why(True{}, ["nixpkgs"], ["l"], False{}, "f13cc2263db2", "27.05.20261206.f13cc22")) == 1n : Nat}
+
+def a_changed_lock_is_refused():
+  {==}
+
+def catch.dir(xs: List<String>) -> IO(String):
+  match xs:
+    case d <> _:
+      IO.pure(String, d)
+    case Nil{}:
+      do IO<String>:
+        +h : Ran <- run.out("test", ["-f", "enc-update.bend"], 5000)
+        r : Result<&1, &1, U32 & String, String> <- IO.get_env("HOME")
+        return Bool.pick(String, ok.of(h), ".", env.or(r, "/home/hhefesto") ++ "/src/enc")
+
+def catch.done(ok: Bool, +g: Ran, +dir: String, +m: String) -> IO(Unit):
+  match ok:
+    case True{}:
+      do IO<Unit>:
+        IO.print("committed in " ++ dir ++ " (not pushed): " ++ m)
+        IO.print("`ns` now keeps this machine's nixpkgs.")
+    case False{}:
+      do IO<Unit>:
+        IO.print("catch-up: the lock is caught up, but its commit FAILED: " ++ ends(tail.of(g), 300n))
+        IO.exit(1)
+
+def catch.check(why: List<&2, String>, +dir: String, +host: String, +nv: String, moved: List<&2, String>) -> IO(Unit):
+  match why:
+    case +w <> t:
+      do IO<Unit>:
+        IO.print("catch-up: " ++ dir ++ "'s system would still be refused, not committed: " ++ w)
+        IO.exit(1)
+    case Nil{}:
+      do IO<Unit>:
+        IO.print(dir ++ "'s " ++ host ++ " now gives " ++ String.trim(nv))
+        +m : String = "flake.lock: caught up with what " ++ host ++ " runs (enc-update catch-up): " ++ String.join(moved, ", ")
+        +g : Ran <- run.ms("git", ["-C", dir, "commit", "-q", "-m", m, "--", "flake.lock"], 60000)
+        catch.done(ok.of(g), g, dir, m)
+
+def catch.eval(ok: Bool, +nv: String, +dir: String, +host: String, +v: String, moved: List<&2, String>) -> IO(Unit):
+  match ok:
+    case False{}:
+      do IO<Unit>:
+        IO.print("catch-up: the lock moved, but " ++ dir ++ "#nixosConfigurations." ++ host ++ " could not be evaluated: not committed")
+        IO.exit(1)
+    case True{}:
+      catch.check(older.why(nv, v), dir, host, nv, moved)
+
+def catch.locked(ok: Bool, +r: Ran, +dir: String, +v: String, moved: List<&2, String>) -> IO(Unit):
+  match ok:
+    case False{}:
+      do IO<Unit>:
+        IO.print("catch-up: the lock FAILED (put it back: git -C " ++ dir ++ " checkout flake.lock): " ++ ends(tail.of(r), 600n))
+        IO.exit(1)
+    case True{}:
+      do IO<Unit>:
+        +hn : Ran <- run.out("uname", ["-n"], 5000)
+        +host : String = out.of(hn)
+        +e : Ran <- run.out("nix", ["eval", "--raw", dir ++ "#nixosConfigurations." ++ host ++ ".config.system.nixos.version"], 1800000)
+        catch.eval(ok.of(e), out.of(e), dir, host, v, moved)
+
+def catch.lock(xs: List<&2, String>, +c: List<&2, String>, +dir: String, +v: String, +sl: List<&2, String>, moved: List<&2, String>) -> IO(Unit):
+  match xs:
+    case Nil{}:
+      IO.print("nothing to move: " ++ dir ++ " has what this machine runs, or newer")
+    case +a <> t:
+      do IO<Unit>:
+        +r : Ran <- run.ms("nix", "flake" <> "lock" <> dir <> args.lin(a <> t), 1800000)
+        +dl : List<&2, String> <- pins.of(dir ++ "/flake.lock")
+        +left : List<&2, String> = catch.args.all(conf.all(c, "input"), sl, dl)
+        catch.locked(Bool.and(ok.of(r), is.none(left)), r, dir, v, moved)
+
+def catch.from(why: List<&2, String>, +c: List<&2, String>, +dir: String, +v: String, +sl: List<&2, String>, +dl: List<&2, String>) -> IO(Unit):
+  match why:
+    case +w <> t:
+      do IO<Unit>:
+        IO.print("catch-up: nothing changed in " ++ dir ++ ":")
+        say.all(w <> t)
+        IO.exit(1)
+    case Nil{}:
+      do IO<Unit>:
+        +ins : List<&2, String> = conf.all(c, "input")
+        IO.print("catch-up: " ++ dir ++ ", against enc-update's clone (this machine runs " ++ String.trim(v) ++ "):")
+        say.all(catch.says(ins, sl, dl))
+        catch.lock(catch.args.all(ins, sl, dl), c, dir, v, sl, catch.moved(ins, sl, dl))
+
+def cmd.catch(xs: List<String>) -> IO(Unit):
+  do IO<Unit>:
+    +d0 : String <- catch.dir(xs)
+    +rp : Ran <- run.out("realpath", ["-e", d0], 5000)
+    +dir : String = Bool.pick(String, ok.of(rp), out.of(rp), d0)
+    +c : List<&2, String> <- conf()
+    +v : String <- file.text("/run/current-system/nixos-version")
+    +sl : List<&2, String> <- pins.of(clone() ++ "/flake.lock")
+    +dl : List<&2, String> <- pins.of(dir ++ "/flake.lock")
+    +cl : Ran <- run.out("git", ["-C", dir, "diff", "--quiet", "HEAD", "--", "flake.lock"], 30000)
+    +rev : String = pin.at(pin.find(sl, "nixpkgs"), 3n)
+    catch.from(catch.why(ok.of(rp), conf.all(c, "input"), dl, ok.of(cl), rev, v), c, dir, v, sl, dl)
+
 # main ------------------------------------------------------------------------------------------------------
 
 def usage() -> String:
-  "usage: enc-update idle | health | guard FILE | newer NEW CUR | run [--now] | status"
+  "usage: enc-update idle | health | guard FILE | newer NEW CUR | run [--now] | status | catch-up [DIR]"
 
 # newer NEW CUR (split in two: a three-element pattern never matched)
 def newer.args.cur(n: String, xs: List<String>) -> IO(Unit):
@@ -1462,6 +1866,8 @@ def args(xs: List<String>) -> IO(Unit):
         cycle.when(True{}, c)
     case "status" <> Nil{}:
       cmd.status()
+    case "catch-up" <> rest:
+      cmd.catch(rest)
     case _:
       IO.die(Unit, 2, usage())
 

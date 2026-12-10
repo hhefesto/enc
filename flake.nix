@@ -1032,6 +1032,22 @@
             '';
           };
 
+          # catch-up (enc-update.bend, "enc-update catch-up"): ~/src/enc's
+          # lock moved up to what this machine runs (enc-update's clone, when
+          # its nixpkgs is the running one), committed, not pushed (the
+          # user, 2026-12-09: "Make a nix flake app that fixes this and
+          # catches up"); nix itself is the caller's own
+          catchUp = pkgs.writeShellApplication {
+            name = "catch-up";
+            runtimeInputs = [
+              (import ./enc-update-bin.nix { inherit pkgs; bend = inputs.bend2.packages.${pkgs.stdenv.hostPlatform.system}.default; })
+              pkgs.jq
+              pkgs.gitMinimal
+              pkgs.coreutils
+            ];
+            text = ''exec enc-update catch-up "$@"'';
+          };
+
           # rotate-keys (rotate-keys.bend, rotate-keys.nix): the user's ssh
           # key rotated by himself in his own terminal. Its config comes from
           # this repo's own options, so it names the keys that are in use
@@ -1086,6 +1102,14 @@
         apps.check-directo-backups = {
           type = "app";
           program = "${checkDirectoBackups}/bin/check-directo-backups";
+        };
+
+        # `nix run ~/src/enc#catch-up`, when `ns` is refused for an older
+        # nixpkgs than the running one (enc-update switched it, and enc
+        # doesn't have that lock yet)
+        apps.catch-up = {
+          type = "app";
+          program = "${catchUp}/bin/catch-up";
         };
 
         apps.pre-deploy-xty-live = {

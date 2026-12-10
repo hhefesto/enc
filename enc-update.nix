@@ -11,12 +11,7 @@ let
   cfg = config.services.enc-update;
   inherit (lib) mkOption mkEnableOption mkIf types concatStringsSep concatMapStrings mapAttrsToList;
 
-  bin = pkgs.runCommand "enc-update-bin" { nativeBuildInputs = [ bend ]; } ''
-    export HOME=$TMPDIR BEND_NO_TELEMETRY=1
-    cp ${./enc-update.bend} enc-update.bend
-    mkdir -p $out/bin
-    bend enc-update.bend -o $out/bin/enc-update
-  '';
+  bin = import ./enc-update-bin.nix { inherit pkgs bend; };
 
   pkg = pkgs.writeShellApplication {
     name = "enc-update";
@@ -30,6 +25,7 @@ let
       pkgs.findutils
       pkgs.gitMinimal
       pkgs.curl
+      pkgs.jq # catch-up reads the locks
       pkgs.openssh
       pkgs.util-linux
       pkgs.procps
