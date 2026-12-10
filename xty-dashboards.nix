@@ -12,12 +12,12 @@
 # the basic-auth user and overwrites whatever the client sent, and Grafana
 # only listens on loopback, so no one can reach it without that login.
 #
-# Alertmanager is "dummy": Prometheus sends it every alert, it groups them
-# and shows them, and its only receiver ("null") sends nothing. A real
-# receiver (email, Telegram, a webhook) replaces "null" later. The cluster
+# Alertmanager: Prometheus sends it every alert, it groups them and shows
+# them; where they go from there (email, later Signal) is xty-alerts.nix's
+# routing (12-09; before, its only receiver was "null"). The cluster
 # (gossip) port is off: one instance, nothing to gossip with. A Watchdog
 # alert always fires, so the whole path Prometheus -> Alertmanager is seen
-# to work.
+# to work (xty-alerts.nix never sends it anywhere).
 { config, pkgs, lib, ... }:
 let
   host = "prometheus.hhefesto.dev";
@@ -137,16 +137,7 @@ in
       port = alertmanagerPort;
       webExternalUrl = "https://${host}/alertmanager/";
       extraFlags = [ "--cluster.listen-address=" ];
-      configuration = {
-        route = {
-          receiver = "null";
-          group_by = [ "alertname" "service" ];
-          group_wait = "30s";
-          group_interval = "5m";
-          repeat_interval = "12h";
-        };
-        receivers = [ { name = "null"; } ];
-      };
+      # configuration (route, receivers): xty-alerts.nix
     };
   };
 

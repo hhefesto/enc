@@ -178,6 +178,22 @@
           };
         };
 
+        # xty's alerts by email (xty-alerts.nix), to both of the user's
+        # addresses (12-09). The sender is an open question to the user; until
+        # answered this is the account xty already sends production mail with
+        # (xpsOasis's, smtp.gmail.com), whose password agenix already
+        # decrypts on xty: no new secret. Its file reaches Alertmanager by
+        # systemd's LoadCredential, never the store.
+        xtyAlerts = { config, ... }: {
+          xty.alerts.email = {
+            enable = true;
+            to = [ "hhefesto@rdataa.com" "daniel.herrera.rendon@gmail.com" ];
+            from = "xty alerts <moperatico@rdataa.com>";
+            user = "moperatico@rdataa.com";
+            passwordFile = config.age.secrets.xpsoasis-smtp-password.path;
+          };
+        };
+
         xtyServices = { config, ... }: {
           imports = projectModules ++ [ inputs.refl.nixosModules.default ];
 
@@ -555,6 +571,9 @@
             # Grafana + a dummy Alertmanager behind the same login, at
             # prometheus.hhefesto.dev/grafana/ and /alertmanager/
             ./xty-dashboards.nix
+            # where the alerts go: email to both addresses (the user, 12-09)
+            ./xty-alerts.nix
+            xtyAlerts
           ];
           # Red tmux status bar: this is production.
           extraSpecialArgs = { tmuxAccent = "#ff5f5f"; };
@@ -1043,6 +1062,11 @@
             };
         in {
         checks.pre-deploy-xty = preDeployXty;
+
+        # xty's alerts mail both addresses, with no label or annotation but
+        # the shown ones, through a throwaway mailbox in the sandbox
+        # (xty-alerts-check.nix)
+        checks.xty-alerts = import ./xty-alerts-check.nix { inherit pkgs xtyCfg; };
 
         # rotate-keys' laws (its build proves them) and its dry run, on
         # throwaway keys in the sandbox
