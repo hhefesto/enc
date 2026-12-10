@@ -2352,11 +2352,11 @@
         "reflex-platform": "reflex-platform"
       },
       "locked": {
-        "lastModified": 1796879252,
-        "narHash": "sha256-HX2wEa6BMx+bwXMXEfUhYxRvJvzYMJeKRWdAdlCigCo=",
+        "lastModified": 1796932183,
+        "narHash": "sha256-UUQcpLd7vQnxcIQrX2nQEMfUnb2C3T4486sip7Sleh4=",
         "ref": "e2e-server",
-        "rev": "6160701e98353602958cb3d5d7a660990cf4fd2b",
-        "revCount": 56,
+        "rev": "7eb918c18d9ec2e3d506851048a4941732bf245d",
+        "revCount": 58,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/docxty"
       },
