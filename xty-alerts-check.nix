@@ -1,11 +1,12 @@
 # checks.xty-alerts: xty's Alertmanager configuration (xty-alerts.nix, as
 # the xty host evaluates it) sends real mail, in the build sandbox, to a
-# throwaway mailbox (mailpit on loopback) instead of smtp.gmail.com. Only
-# three things of the configuration are swapped: the smarthost (mailpit's
-# port), STARTTLS (mailpit has no certificate) and the password's file (a
-# test password; mailpit refuses any other). Routes, receivers, recipients,
-# the sender and the templates are production's. xty-alerts-check.sh says
-# what is checked.
+# throwaway mailbox (mailpit on loopback) instead of its smarthost (xty's
+# Postfix, checked by checks.xty-mail). Only what reaching mailpit needs is
+# swapped: the smarthost (mailpit's port), STARTTLS (mailpit has no
+# certificate) and, with an SMTP login, the password's file (a test
+# password; mailpit refuses any other). Routes, receivers, recipients, the
+# sender and the templates are production's. xty-alerts-check.sh says what
+# is checked.
 { pkgs, xtyCfg }:
 let
   lib = pkgs.lib;
@@ -16,6 +17,7 @@ let
       email_configs = map (e: e // {
         smarthost = "127.0.0.1:1025";
         require_tls = false;
+      } // lib.optionalAttrs (e ? auth_password_file) {
         auth_password_file = passwordFile;
       }) r.email_configs;
     }) am.configuration.receivers;
@@ -32,7 +34,11 @@ pkgs.runCommand "xty-alerts-check" {
   ruleFiles = lib.concatStringsSep " " (map toString xtyCfg.services.prometheus.ruleFiles);
   shownLabels = lib.concatStringsSep " " xtyCfg.xty.alerts.shownLabels;
   recipients = lib.concatStringsSep " " emailCfg.to;
-  smtpUser = emailCfg.user;
+  # empty: no SMTP login (xty's own Postfix)
+  smtpUser = if emailCfg.user == null then "" else emailCfg.user;
+  # the address in From: ("name <address>" or a bare address)
+  fromAddress = let m = builtins.match ".*<([^>]+)>.*" emailCfg.from; in if m == null then emailCfg.from else lib.head m;
+  smarthost = emailCfg.smarthost;
   inherit good bad prod;
 } ''
   export HOME=$TMPDIR

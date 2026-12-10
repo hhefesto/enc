@@ -179,18 +179,25 @@
         };
 
         # xty's alerts by email (xty-alerts.nix), to both of the user's
-        # addresses (12-09). The sender is an open question to the user; until
-        # answered this is the account xty already sends production mail with
-        # (xpsOasis's, smtp.gmail.com), whose password agenix already
-        # decrypts on xty: no new secret. Its file reaches Alertmanager by
-        # systemd's LoadCredential, never the store.
+        # addresses (12-09), from alerts@hhefesto.dev (the user, 12-09: "from
+        # alerts@hhefesto.dev", not moperatico), sent by xty itself
+        # (xty-mail.nix; the user, 12-09: "Send-only on xty, nothing new
+        # listens"): Alertmanager hands each mail to Postfix on loopback,
+        # with no login; Postfix sends it on over TLS, DKIM-signed. Postfix
+        # takes no other sender and no other recipient.
         xtyAlerts = { config, ... }: {
           xty.alerts.email = {
             enable = true;
             to = [ "hhefesto@rdataa.com" "daniel.herrera.rendon@gmail.com" ];
-            from = "xty alerts <moperatico@rdataa.com>";
-            user = "moperatico@rdataa.com";
-            passwordFile = config.age.secrets.xpsoasis-smtp-password.path;
+            from = "xty alerts <alerts@hhefesto.dev>";
+            smarthost = "127.0.0.1:25";
+            hello = "localhost";
+            requireTls = false;
+          };
+          xty.mail = {
+            enable = true;
+            senders = [ "alerts@hhefesto.dev" ];
+            recipients = config.xty.alerts.email.to;
           };
         };
 
@@ -573,6 +580,8 @@
             ./xty-dashboards.nix
             # where the alerts go: email to both addresses (the user, 12-09)
             ./xty-alerts.nix
+            # xty sends that mail itself: Postfix on loopback, DKIM
+            ./xty-mail.nix
             xtyAlerts
           ];
           # Red tmux status bar: this is production.
@@ -1083,6 +1092,11 @@
         # the shown ones, through a throwaway mailbox in the sandbox
         # (xty-alerts-check.nix)
         checks.xty-alerts = import ./xty-alerts-check.nix { inherit pkgs xtyCfg; };
+
+        # xty's Postfix: its configuration as xty evaluates it, who it takes
+        # mail from and to, and a mail signed by its OpenDKIM configuration
+        # verified against the DKIM record as published (xty-mail-check.nix)
+        checks.xty-mail = import ./xty-mail-check.nix { inherit pkgs xtyCfg; };
 
         # rotate-keys' laws (its build proves them) and its dry run, on
         # throwaway keys in the sandbox

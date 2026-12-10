@@ -34,4 +34,9 @@ in
   # Grafana's security.secret_key on xty (xty-dashboards.nix): signs its
   # cookies and encrypts its stored datasource secrets. Random, 64 hex.
   "grafana-secret-key.age".publicKeys = users ++ [ xty ];
+
+  # OpenDKIM's private key on xty (xty-mail.nix): signs xty's mail as
+  # hhefesto.dev, selector xty (RSA 2048, made 2026-12-09). Its public half
+  # is ./xty-dkim.public, the p= of the DKIM record.
+  "xty-dkim.age".publicKeys = users ++ [ xty ];
 }

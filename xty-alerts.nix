@@ -9,8 +9,10 @@
 #
 #   Watchdog (always firing)  -> "null": nothing is sent
 #   every other alert         -> "email": one mail to each address in
-#                                xty.alerts.email.to, through an SMTP account
-#                                (smtp.gmail.com:587, STARTTLS required)
+#                                xty.alerts.email.to, through the smarthost:
+#                                xty's own Postfix on loopback
+#                                (xty-mail.nix: no login, TLS onward), or an
+#                                SMTP account (STARTTLS required)
 #                             -> "signal" too, once xty.alerts.signal.enable
 #
 # What an alert message may say: its status, its alertname, the rule's
@@ -24,10 +26,13 @@
 # a canary label and a canary annotation and checks neither reaches a mail
 # or a Signal message.
 #
-# The SMTP password is never in the store or in this repo: Alertmanager runs
-# as a DynamicUser, so systemd hands it the file (LoadCredential) from
-# agenix's decrypted copy, and Alertmanager reads it at
-# /run/credentials/alertmanager.service/smtp-password (auth_password_file).
+# With an SMTP account (xty.alerts.email.user), its password is never in the
+# store or in this repo: Alertmanager runs as a DynamicUser, so systemd hands
+# it the file (LoadCredential) from agenix's decrypted copy, and Alertmanager
+# reads it at /run/credentials/alertmanager.service/smtp-password
+# (auth_password_file). xty's own Postfix needs no login: it takes mail
+# from loopback only, and only from alerts@ to the alert addresses.
+# STARTTLS may be off only towards a smarthost on loopback.
 { config, lib, pkgs, ... }:
 let
   cfg = config.xty.alerts;
@@ -51,14 +56,18 @@ let
     Grafana: ${cfg.grafanaUrl}
   '';
 
+  loopbackSmarthost = lib.hasPrefix "127.0.0.1:" cfg.email.smarthost || lib.hasPrefix "localhost:" cfg.email.smarthost;
+
   emailConfig = to: {
     inherit to;
     from = cfg.email.from;
     smarthost = cfg.email.smarthost;
     hello = cfg.email.hello;
+    require_tls = cfg.email.requireTls;
+  } // lib.optionalAttrs (cfg.email.user != null) {
     auth_username = cfg.email.user;
     auth_password_file = "${credDir}/smtp-password";
-    require_tls = cfg.email.requireTls;
+  } // {
     send_resolved = true;
     headers.Subject = subject;
     # Alertmanager's default HTML prints every label and annotation: off.
@@ -116,17 +125,20 @@ in
       };
       from = lib.mkOption {
         type = lib.types.str;
-        description = "The From: address (Gmail sends only as the account it logs in as, or an alias of it).";
+        description = "The From: address, and the envelope sender (an SMTP account, such as Gmail's, sends only as itself or an alias of it).";
       };
       user = lib.mkOption {
-        type = lib.types.str;
-        description = "The SMTP login.";
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "The SMTP login; null: none (xty's own Postfix on loopback).";
       };
       passwordFile = lib.mkOption {
-        type = lib.types.str;
+        type = lib.types.nullOr lib.types.str;
+        default = null;
         description = ''
           The SMTP password's file on the host (an agenix secret's path): given
           to Alertmanager by systemd's LoadCredential, never put in the store.
+          Set exactly when user is.
         '';
       };
       smarthost = lib.mkOption {
@@ -142,7 +154,7 @@ in
       requireTls = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Refuse to send unless the connection is upgraded to TLS (STARTTLS). Only checks.xty-alerts turns it off, for its loopback mailbox.";
+        description = "Refuse to send unless the connection is upgraded to TLS (STARTTLS). Off only towards a smarthost on loopback (xty's own Postfix, which sends onward over TLS only; checks.xty-alerts' mailbox).";
       };
     };
 
@@ -178,6 +190,18 @@ in
           assertion = cfg.signal.enable -> (cfg.signal.account != "" && cfg.signal.to != [ ] && cfg.signal.package != null);
           message = "xty.alerts.signal needs an account, recipients and the alert-signal package";
         }
+        {
+          assertion = cfg.email.enable -> ((cfg.email.user == null) == (cfg.email.passwordFile == null));
+          message = "xty.alerts.email: a login (user) and its passwordFile, or neither";
+        }
+        {
+          assertion = cfg.email.enable -> (cfg.email.requireTls || loopbackSmarthost);
+          message = "xty.alerts.email: STARTTLS may be off only towards a smarthost on loopback";
+        }
+        {
+          assertion = cfg.email.enable -> (cfg.email.user != null || loopbackSmarthost);
+          message = "xty.alerts.email: without a login, the smarthost must be on loopback (xty's own Postfix)";
+        }
       ];
 
       services.prometheus.alertmanager.configuration = {
@@ -197,7 +221,7 @@ in
       };
     }
 
-    (lib.mkIf cfg.email.enable {
+    (lib.mkIf (cfg.email.enable && cfg.email.passwordFile != null) {
       systemd.services.alertmanager.serviceConfig.LoadCredential = [ "smtp-password:${cfg.email.passwordFile}" ];
     })
 
