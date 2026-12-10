@@ -2352,15 +2352,16 @@
         "reflex-platform": "reflex-platform"
       },
       "locked": {
-        "lastModified": 1796859284,
-        "narHash": "sha256-DXxHbvvjt9SczJXicGSK0WPVnTYJSWc0MqJg+yyKtE0=",
-        "ref": "refs/heads/master",
-        "rev": "deea796e9723efe58cbc541e0bc441acfadb1774",
-        "revCount": 47,
+        "lastModified": 1796879252,
+        "narHash": "sha256-HX2wEa6BMx+bwXMXEfUhYxRvJvzYMJeKRWdAdlCigCo=",
+        "ref": "e2e-server",
+        "rev": "6160701e98353602958cb3d5d7a660990cf4fd2b",
+        "revCount": 56,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/docxty"
       },
       "original": {
+        "ref": "e2e-server",
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/docxty"
       }
@@ -3277,17 +3278,17 @@
     },
     "nixpkgs-xty": {
       "locked": {
-        "lastModified": 1793183032,
-        "narHash": "sha256-56mFMf8heLNfYhcgbrh4GpN5x+G9JOfTFXZC3n6w0qM=",
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "08d3a97586f6b6343b3b5e799980773629432610",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "08d3a97586f6b6343b3b5e799980773629432610",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
         "type": "github"
       }
     },

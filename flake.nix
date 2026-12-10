@@ -68,7 +68,11 @@
     # that xty serves (the photos never leave the phone). Its own bend-frp
     # pins: no `follows`. The user, 12-05: "commit, push and publish encaje".
     encaje.url = "git+ssh://git@github.com/hhefesto/encaje";
-    docxty.url = "git+ssh://git@github.com/hhefesto/docxty";
+    # docxty's end-to-end encryption (its DESIGN-SECURITY.md), deploy 1:
+    # branch e2e-server until it is merged into docxty's master. Not master
+    # meanwhile: an update to master would bring back the plain server on a
+    # database already using the blind store
+    docxty.url = "git+ssh://git@github.com/hhefesto/docxty?ref=e2e-server";
     wedding-page.url = "github:hhefesto/wedding-website";
     directo.url = "git+ssh://git@github.com/hhefesto/directo";
     # master, where the single-Servant backend landed (rdataa/xpsOasis#218);
