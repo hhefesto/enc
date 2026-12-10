@@ -2961,15 +2961,16 @@
         "uniichat": "uniichat"
       },
       "locked": {
-        "lastModified": 1796611163,
-        "narHash": "sha256-qyra3BAuKg2Rijb5v/frUgJwsT5fmUSff/i8dzU6UdE=",
+        "lastModified": 1796918470,
+        "narHash": "sha256-sbmyA2SyTBtkye3wdVcGNKzxsIfVbfTiv5lccrrWL7o=",
         "owner": "hhefesto",
         "repo": "mugen",
-        "rev": "b244defdb28d5124e100a8d161f9d3050ca55de3",
+        "rev": "0e5f2bfdc1fe89c710e1687b30152a88654605c6",
         "type": "github"
       },
       "original": {
         "owner": "hhefesto",
+        "ref": "live",
         "repo": "mugen",
         "type": "github"
       }
@@ -2994,11 +2995,11 @@
         "nixpkgs": "nixpkgs_23"
       },
       "locked": {
-        "lastModified": 1796909307,
-        "narHash": "sha256-iS8HmkO/2mpekrQS/P2iZhBUKiev9B1gVREVBdgqJpQ=",
+        "lastModified": 1796918743,
+        "narHash": "sha256-ompINanWnIi120rZluQ2gC8Ympm6UiYQCUGjbBVHP1g=",
         "ref": "live",
-        "rev": "3c5a3214e3f9b00561a08280ea02f7f01d79a939",
-        "revCount": 60,
+        "rev": "13f2e32fe88a370048f5a7a4f615e72a9002676f",
+        "revCount": 62,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/mugen-app"
       },

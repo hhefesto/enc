@@ -23,8 +23,12 @@
     # mugen (無限): UniiChat in Bend 2, one chat that never ends, in the
     # terminal. Like Refl, it keeps its own nixpkgs and Bend 2 pins: no
     # `follows`. Its flake also gives Emacs M-x mugen (packages.emacs-mugen,
-    # linked into ~/.local/share/mugen-emacs by home.nix).
-    mugen.url = "github:hhefesto/mugen";
+    # linked into ~/.local/share/mugen-emacs by home.nix). Its live branch:
+    # the 0.35 line with master's fixes ported (0.35.1: Fable agents, blind
+    # ones in a colour of their own), since master's 0.36.0 renames what
+    # mugen keeps (a reply's kind is "mugen") and its data dir needs a
+    # move first; back to master once it has had it.
+    mugen.url = "github:hhefesto/mugen?ref=live";
     # mugen's chat in a browser, and mugen's page (mugen.hhefesto.dev): the
     # backend runs beside mugen on olimpo, xty serves the site and passes
     # /api/ through olimpo's reverse tunnel. Its live branch: master's fixes
