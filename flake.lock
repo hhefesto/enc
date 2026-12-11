@@ -2045,11 +2045,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796996770,
-        "narHash": "sha256-9QPikmOdixxJ8zA9iL3wqfeh6bFjTH6jEjRV4jDvcJg=",
+        "lastModified": 1796998326,
+        "narHash": "sha256-rAo0/N9ERq/LYyUlGbeDF4N5XItUdon9EDjTk4XFvu4=",
         "owner": "sadjow",
         "repo": "codex-cli-nix",
-        "rev": "4d57041cff871794cd4ad287f1bde6e4a37bb34b",
+        "rev": "adf82af1a0a6c3764a9bb902e2676858bcc98020",
         "type": "github"
       },
       "original": {
