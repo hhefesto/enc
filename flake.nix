@@ -148,6 +148,15 @@
           # password hash) with the admin key instead of their host keys.
           age.identityPaths = [ "/home/hhefesto/.ssh/hetzner_ed25519" ];
 
+          # mugen's OVH API key (secrets/secrets.nix), an environment file
+          # at /run/agenix/mugen-ovh on olimpo and delfos, for hhefesto
+          # (mugen runs as him). xty does not get it.
+          age.secrets.mugen-ovh = {
+            file = ./secrets/mugen-ovh.age;
+            owner = "hhefesto";
+            mode = "0400";
+          };
+
           services.expedientes.profile = {
             enable = true;
             mode = "development";

@@ -25,6 +25,15 @@ in
   # can open it too
   "directo-backup-restic.age".publicKeys = users ++ [ olimpo delfos ];
 
+  # mugen's OVH API key (endpoint ovh-ca; the application's key and secret,
+  # the consumer key, the Public Cloud project's id), as an environment
+  # file: /run/agenix/mugen-ovh on the two workstations, hhefesto's to read
+  # (flake.nix's workstationServices). Not xty's: a server never needs to
+  # make or delete servers. Made 2026-12-11 ("mugen-access-key"); a new one
+  # is written as rotate-mugen-web-password.sh writes its file (age, these
+  # three recipients).
+  "mugen-ovh.age".publicKeys = users ++ [ olimpo delfos ];
+
   # nginx's htpasswd line (user "prometheus", SHA-512 crypt) guarding
   # https://prometheus.hhefesto.dev on xty (xty-observability.nix). The
   # plaintext lives only in olimpo's ~/.config/xty-prometheus/password
