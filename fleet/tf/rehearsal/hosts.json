@@ -1,0 +1,14 @@
+{
+  "rh-gra": {
+    "ip": "147.135.230.107",
+    "wg": "L9JUt+9VKo+ILEmESdOCCYPgEscL3HW7Unj+CdmraEY=",
+    "wgIp": "10.77.0.1",
+    "db": "primary"
+  },
+  "rh-gra2": {
+    "ip": "51.210.129.78",
+    "wg": "1G3bcaRd/i9UuVP+Fy2hHuim3i94fyuak1o6sUiRn3U=",
+    "wgIp": "10.77.0.2",
+    "db": "standby"
+  }
+}
