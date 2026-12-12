@@ -1,5 +1,5 @@
 {
-  description = "hosting: plan B on OVH (web-a, web-b, mon, dev) and its rehearsal";
+  description = "enc/fleet: plan B on OVH (web-a, web-b, mon, dev) and its rehearsal";
 
   inputs = {
     # the pins directo's plan-terranix ran with
@@ -40,7 +40,8 @@
       tofu = pkgs.opentofu.withPlugins (p: [ p.ovh_ovh ]);
 
       die = ''die () { echo "$*" >&2; exit 1; }'';
-      root = ''root=$(git rev-parse --show-toplevel 2>/dev/null) || die "run it inside the hosting repo"'';
+      # fleet/ lives inside enc (moved from ~/src/hosting on 12-12)
+      root = ''top=$(git rev-parse --show-toplevel 2>/dev/null) && root=$top/fleet && [ -f "$root/topology.nix" ] || die "run it inside enc"'';
 
       tfApp = pkgs.writeShellApplication {
         name = "tf";

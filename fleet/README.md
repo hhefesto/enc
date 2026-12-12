@@ -1,4 +1,8 @@
-# hosting
+# fleet
+
+(enc/fleet: was `~/src/hosting`, moved into enc with its history on
+2026-12-12. Run its commands from here: `nix run ./fleet#tf -- ...`, or
+`nix run .#...` inside `fleet/`.)
 
 Plan B of PLAN.md (the owner, 2026-12-12: "Choose the plan without a Cardano
 node, we'll leave the Cardano node for another time. Run the plan."): every
