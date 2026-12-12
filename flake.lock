@@ -2399,11 +2399,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796757525,
-        "narHash": "sha256-0YaEyXB2Y7EobTeHIOVbRrgD4QQvM6P2vxspEGgUy4Y=",
+        "lastModified": 1797047882,
+        "narHash": "sha256-et7XPxLwaqD7UeMIcWM8PwK8gjtCLEsjrJjorYxczRs=",
         "ref": "refs/heads/master",
-        "rev": "88da478c13b2f8c3b574519014774b92b39108fa",
-        "revCount": 12,
+        "rev": "adb0191db33af31742a6b22f058a21aef477b2fd",
+        "revCount": 13,
         "type": "git",
         "url": "ssh://git@github.com/hhefesto/encaje"
       },
