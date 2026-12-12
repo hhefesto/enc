@@ -81,10 +81,13 @@
     docxty.url = "git+ssh://git@github.com/hhefesto/docxty?ref=e2e-server";
     wedding-page.url = "github:hhefesto/wedding-website";
     directo.url = "git+ssh://git@github.com/hhefesto/directo";
-    # master, where the single-Servant backend landed (rdataa/xpsOasis#218);
-    # both Olimpo and xty evaluate the same application source, but
+    # The branch bend: xpsOasis in Bend, the port of master's a070300f (its
+    # PORT.md; the user, 12-12: deploy it to xty, with no backup of the
+    # Haskell one). The module's implementation = "haskell" is the Servant
+    # backend and the Reflex page of a070300f again, on the same database.
+    # Both Olimpo and xty evaluate the same application source, but
     # deployment remains an explicit separate step.
-    xpsoasis.url = "git+ssh://git@github.com/rdataa/xpsOasis";
+    xpsoasis.url = "git+ssh://git@github.com/rdataa/xpsOasis?ref=bend";
     # Spectra (web AAnalyzer): C++ engine + reflex frontend.
     # Prod home: aaspectra.xpsoasis.org.
     aanalyzer-classic.url = "git+ssh://git@github.com/rdataa/aanalyzer-classic?ref=headless-backend";
