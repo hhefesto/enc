@@ -1738,6 +1738,22 @@
       }
     },
     "bend-text_3": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797027534,
+        "narHash": "sha256-GljqxwwgU0C+U/tSi0a8/FQlcO+TXRR/s9fp+iKr91M=",
+        "owner": "hhefesto",
+        "repo": "bend-text",
+        "rev": "942e9fe4b84789af23d140def37c287bdb3868d3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hhefesto",
+        "repo": "bend-text",
+        "type": "github"
+      }
+    },
+    "bend-text_4": {
       "inputs": {
         "bend-frp": [
           "mugen-web",
@@ -1764,7 +1780,7 @@
         "type": "github"
       }
     },
-    "bend-text_4": {
+    "bend-text_5": {
       "inputs": {
         "bend-frp": [
           "xpsoasis",
@@ -3582,16 +3598,17 @@
     "mugen": {
       "inputs": {
         "bend-frp": "bend-frp_10",
+        "bend-text": "bend-text_3",
         "bend2": "bend2_13",
         "nixpkgs": "nixpkgs_21",
         "uniichat": "uniichat"
       },
       "locked": {
-        "lastModified": 1797037671,
-        "narHash": "sha256-Gg4iynX+pWrPX94JIoblKzQQPMaqxYsnXC0fmxoxSYE=",
+        "lastModified": 1797107942,
+        "narHash": "sha256-FnYZhBk5uFW0Jr5IAIo44SBynmp2abSyTet6sng7YL0=",
         "owner": "hhefesto",
         "repo": "mugen",
-        "rev": "fc1a19979b3909b5d781bb93c218dcfd939c7962",
+        "rev": "25dca2b4b50207858303a50d18633a9b1c95be99",
         "type": "github"
       },
       "original": {
@@ -3613,7 +3630,7 @@
         "bend-radix": "bend-radix_3",
         "bend-route": "bend-route_3",
         "bend-sha2": "bend-sha2_2",
-        "bend-text": "bend-text_3",
+        "bend-text": "bend-text_4",
         "bend-time": "bend-time_3",
         "bend-wire": "bend-wire_3",
         "flake-parts": "flake-parts_7",
@@ -5054,7 +5071,7 @@
         "bend-radix": "bend-radix_4",
         "bend-route": "bend-route_4",
         "bend-sha2": "bend-sha2_3",
-        "bend-text": "bend-text_4",
+        "bend-text": "bend-text_5",
         "bend-time": "bend-time_4",
         "bend-webpush": "bend-webpush",
         "bend-wire": "bend-wire_5",
