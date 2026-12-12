@@ -2961,11 +2961,11 @@
         "uniichat": "uniichat"
       },
       "locked": {
-        "lastModified": 1797032546,
-        "narHash": "sha256-QZVP2stcBuSG2UW1jKt41ZSYQWEYsUowf9LEZadq4bw=",
+        "lastModified": 1797037671,
+        "narHash": "sha256-Gg4iynX+pWrPX94JIoblKzQQPMaqxYsnXC0fmxoxSYE=",
         "owner": "hhefesto",
         "repo": "mugen",
-        "rev": "0ff98e607f0287daa37c0f476a4ca6182b06d008",
+        "rev": "fc1a19979b3909b5d781bb93c218dcfd939c7962",
         "type": "github"
       },
       "original": {
