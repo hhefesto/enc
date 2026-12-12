@@ -83,8 +83,9 @@
     directo.url = "git+ssh://git@github.com/hhefesto/directo";
     # The branch bend: xpsOasis in Bend, the port of master's a070300f (its
     # PORT.md; the user, 12-12: deploy it to xty, with no backup of the
-    # Haskell one). The module's implementation = "haskell" is the Servant
-    # backend and the Reflex page of a070300f again, on the same database.
+    # Haskell one). From 969cc1e5 the branch has no Haskell: the Servant
+    # backend and the Reflex page of a070300f are back only by a pin at
+    # c5323e8f or earlier with the module's implementation = "haskell".
     # Both Olimpo and xty evaluate the same application source, but
     # deployment remains an explicit separate step.
     xpsoasis.url = "git+ssh://git@github.com/rdataa/xpsOasis?ref=bend";

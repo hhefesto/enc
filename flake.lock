@@ -3087,6 +3087,22 @@
         "type": "github"
       }
     },
+    "flake-compat_6": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
@@ -3359,6 +3375,21 @@
       }
     },
     "haskell-flake_4": {
+      "locked": {
+        "lastModified": 1777906944,
+        "narHash": "sha256-RGc78WXyHT+m3yoVydNDBwaleTWKp1mctBtS8fmyOSo=",
+        "owner": "srid",
+        "repo": "haskell-flake",
+        "rev": "b24a8a95ba7364a3aa6e53c35ad36ec33bd02fff",
+        "type": "github"
+      },
+      "original": {
+        "owner": "srid",
+        "repo": "haskell-flake",
+        "type": "github"
+      }
+    },
+    "haskell-flake_5": {
       "locked": {
         "lastModified": 1777906944,
         "narHash": "sha256-RGc78WXyHT+m3yoVydNDBwaleTWKp1mctBtS8fmyOSo=",
@@ -4515,6 +4546,40 @@
         "type": "github"
       }
     },
+    "reference": {
+      "inputs": {
+        "flake-compat": "flake-compat_6",
+        "flake-parts": [
+          "xpsoasis",
+          "flake-parts"
+        ],
+        "haskell-flake": "haskell-flake_5",
+        "ionicons": [
+          "xpsoasis",
+          "ionicons"
+        ],
+        "nixpkgs": [
+          "xpsoasis",
+          "nixpkgs"
+        ],
+        "web-push": "web-push"
+      },
+      "locked": {
+        "lastModified": 1795661203,
+        "narHash": "sha256-W2/7y+ixSuhW5JBoS3DT2r4w7OY571KJY2sQryf0w04=",
+        "ref": "master",
+        "rev": "a070300fe33d2e5e01da2d4a9898cf58ed8fe030",
+        "revCount": 2634,
+        "type": "git",
+        "url": "ssh://git@github.com/rdataa/xpsOasis"
+      },
+      "original": {
+        "ref": "master",
+        "rev": "a070300fe33d2e5e01da2d4a9898cf58ed8fe030",
+        "type": "git",
+        "url": "ssh://git@github.com/rdataa/xpsOasis"
+      }
+    },
     "refl": {
       "inputs": {
         "bend2": "bend2_15",
@@ -4937,6 +5002,23 @@
         "type": "github"
       }
     },
+    "web-push_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1619387422,
+        "narHash": "sha256-aDh5JFdxoGvL1A11tGeGa5bGUfFeZPiVze0eWAeQCHc=",
+        "owner": "sarthakbagaria",
+        "repo": "web-push",
+        "rev": "080e8b87e49863c6f1026a851d849bb203ce9ea7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sarthakbagaria",
+        "repo": "web-push",
+        "rev": "080e8b87e49863c6f1026a851d849bb203ce9ea7",
+        "type": "github"
+      }
+    },
     "wedding-page": {
       "inputs": {
         "agenix": "agenix_4",
@@ -4989,14 +5071,15 @@
         "page-time": "page-time",
         "page-wire": "page-wire",
         "page-zip": "page-zip",
-        "web-push": "web-push"
+        "reference": "reference",
+        "web-push": "web-push_2"
       },
       "locked": {
-        "lastModified": 1797075352,
-        "narHash": "sha256-u3GjdnrEHZu5TWMO6pdYuIpkcc70qANeOLCl0iI5B3c=",
+        "lastModified": 1797082082,
+        "narHash": "sha256-zJTVwKqIYFPh5e4zmdANvDtrOwB5FZrNEdLXYyspgig=",
         "ref": "bend",
-        "rev": "1639a4176d581e93d18e85a1cd045ed65363cdb8",
-        "revCount": 2723,
+        "rev": "969cc1e5f0f31c6cdd80086072127bd8d4d03518",
+        "revCount": 2725,
         "type": "git",
         "url": "ssh://git@github.com/rdataa/xpsOasis"
       },
