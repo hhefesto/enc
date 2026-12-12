@@ -1,0 +1,9 @@
+tf/*/.terraform/
+tf/*/.terraform.lock.hcl
+tf/*/config.tf.json
+tf/*/plan.bin
+tf/*/plan.ok
+result*
+run/
+run-known_hosts*
+tf/*/terraform.tfstate.backup
